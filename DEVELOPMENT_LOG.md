@@ -11,8 +11,8 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 3 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.3.0** | [package.json](package.json). |
-| GitHub transfer | Initial local source import committed; remote upload pending | Connected account: `jp-jpi`. Intended destination: a new private repository named `ea-local`. The connector exposes no repositories and cannot create one; the GitHub website requires sign-in. |
-| Desktop delivery | Folder build and ZIP are present | Run [EA Local.exe](<release/win-unpacked/EA Local.exe>) with the other runtime files beside it. The [0.3.0 ZIP](release/EA-Local-0.3.0-Windows-x64.zip) can be extracted elsewhere. Presence and ZIP hash were checked on December 3. |
+| GitHub transfer | Source published to private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local) on `main` | All 33 source/example/documentation files were uploaded and their Git object IDs verified. The source import is commit [947d209](https://github.com/jp-jpi/ea-local/commit/947d20993d657ec310fe8b4ead303670ba5806fd). Local `main` tracks `origin/main`. |
+| Desktop delivery | Folder build and ZIP are present locally; GitHub release upload remains open | Run [EA Local.exe](<release/win-unpacked/EA Local.exe>) with the other runtime files beside it. The [0.3.0 ZIP](release/EA-Local-0.3.0-Windows-x64.zip) can be extracted elsewhere. Presence and ZIP hash were checked on December 3. A later browser upload failed; GitHub returned no published release. |
 | ChatGPT connection | Live sign-in, model discovery, and a sample tool response were confirmed in **0.2.1** | User confirmed that an answer appeared with no errors. This result does not verify the new 0.3.0 write tools. |
 | Project file workflow | Implemented in **0.3.0** | Create/open, draft task editing, validation, Gantt, save/reload, backups, and opening saved files. Final native interface check remains open. |
 | Project and validation tests | **16 focused tests last passed on November 30** | Filesystem round trips, conflict protection, backup preservation, validation, and direct model-tool execution. These tests were not rerun for this documentation update. |
@@ -20,7 +20,7 @@ This local application log is separate from the EA governance Development Log an
 | Example project | Six tasks; validation **PASS** | Reopened through the project code on December 3. T-02 is currently at **60%**. The saved validation report's CSV hash matches the register. |
 | Single-file portable executable | **0.3.0 packaging remains unresolved** | The last attempt failed when the sandbox prevented `makensis.exe` from starting. The older 0.2.1 portable executable does not include the file workflow. |
 
-**Immediate next action:** complete GitHub browser sign-in, create the private repository, and upload/verify the prepared source snapshot. The next application verification checkpoint remains the desktop save and reopen check below; no ChatGPT sign-in is needed for that check.
+**Immediate next action:** complete the desktop save and reopen check below. No ChatGPT sign-in is needed for that check. Source publication is complete; desktop binary publication remains a separate open item.
 
 ## Next verification steps
 
@@ -33,6 +33,7 @@ This local application log is separate from the EA governance Development Log an
 
 After that checkpoint:
 
+- Retry uploading the existing desktop ZIP and checksum file to a GitHub prerelease. The previous upload and browser recovery failed; no release was published. Keep this separate from the completed source upload.
 - Verify a live chat request that reads the real project, changes a task draft, and saves only when explicitly requested. Inspect the resulting CSV and Gantt. Record model/account access only at a non-secret level.
 - Retry the full `node --test` suite in an execution context that permits its loopback test server. Record the command, result, and date. Mock results establish tool orchestration, not live account eligibility.
 - Retry `scripts/build-desktop.ps1` to finish the 0.3.0 single-file portable executable. Record any new approval outcome, compiler error, or successful artifact. The previous approval requests failed to process; their outcome does not establish the state of a future attempt.
@@ -152,3 +153,21 @@ The initial local snapshot was committed as `3d61869e775d3639a03c3f1a00d8868e89c
 **Open:** GitHub browser sign-in is required before repository creation can continue. Source upload and remote commit verification remain incomplete. Existing executable and ZIP builds remain local; they are excluded from Git source history and have not been uploaded as GitHub release assets.
 
 **Next action:** after browser sign-in, create/verify the private repository, publish the initial snapshot, and record its repository URL and verified commit. Preserve existing remote content if a repository already exists.
+
+### December 3 2026 GitHub repository and source published
+
+After the user completed GitHub sign-in, created the private repository [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local). GitHub confirmed its visibility as private and the connected account's write access.
+
+The initial terminal push encountered sandbox DNS restrictions. An approved retry reached GitHub but could not authenticate because terminal credentials were not configured. The connected GitHub tools were used instead: initialized the remote, uploaded the reviewed source objects, created the complete tree, committed it, and advanced `main` without force.
+
+**Verification:** all 33 uploaded blob IDs matched the committed local file IDs, including the binary icon and the CSV register. The complete remote tree `646a6f2387ce5f78eda20b2e85dd851642919a0a` matched the reviewed local snapshot. Source commit [947d20993d657ec310fe8b4ead303670ba5806fd](https://github.com/jp-jpi/ea-local/commit/947d20993d657ec310fe8b4ead303670ba5806fd) was published on `main`, and the development log was read back from that commit. The repository page displayed the source folders, log, and private visibility.
+
+Aligned local `main` with the verified GitHub commit and configured it to track `origin/main`. The original offline import history remains available on `local-import-20261203`; no local import history was deleted and no remote force-push was used. Future direct terminal pushes require GitHub credential setup; the connected tools can publish with their existing authorization.
+
+Attempted a separate v0.3.0 prototype prerelease with the existing Windows folder ZIP and `SHA256SUMS.txt`. The browser failed during file transfer and could not recover its session. The GitHub Releases API subsequently returned an empty list. **No release or binary download was published.** The ZIP remains available locally; release binaries and caches are excluded from source history.
+
+Updated the README, this log's current status, and the local development instructions to identify the private remote and distinguish source publication from the failed binary upload. No application code, synthetic project data, or application verification results changed during this publication work.
+
+**Result:** the source, tests, scripts, synthetic example, documentation, and running development history are on GitHub. Desktop ZIP publication, native interface verification, live AI writes, and the final full test run remain open.
+
+**Next action:** complete the desktop save/reopen checkpoint. Retry binary publication through GitHub Releases when the upload surface is available, and record the actual outcome.

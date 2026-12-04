@@ -14,7 +14,9 @@ These instructions apply to the local application in this directory, subject to 
 
 ## GitHub
 
+- The private remote is `https://github.com/jp-jpi/ea-local.git`; development uses `main` tracking `origin/main`. The original offline imports are preserved on `local-import-20261203`.
 - Keep the development log with the related source changes in Git. Preserve the retrospective labels on the initial history.
 - Review staged paths and content before publishing. Keep authentication metadata, secrets, dependencies, build caches, generated runtimes, and real user project data out of the repository. The committed example is synthetic.
 - Preserve CSV bytes and their validation hashes according to `.gitattributes`. Store large release binaries separately from source history.
 - Preserve existing remote history. Do not force-push or change repository visibility without explicit authorization.
+- Verify the remote commit and contents after publishing; a local commit alone is not a completed GitHub upload. Terminal GitHub credentials are not configured; the initial upload used the connected GitHub tools. Record release uploads separately from source publication.

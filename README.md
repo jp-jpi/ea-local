@@ -6,7 +6,11 @@ For development history, current status, unresolved checks, and the next action,
 
 ## Version control
 
-The source, tests, scripts, documentation, and synthetic example belong in this repository. Authentication metadata, credentials, dependency folders, build caches, generated desktop runtimes, and real project data are excluded. Release downloads belong in GitHub Releases; links into `release/` below refer to local build output until corresponding release assets are uploaded.
+The private repository is [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), with development on `main`. The source, tests, scripts, documentation, and synthetic example are versioned there. Authentication metadata, credentials, dependency folders, build caches, generated desktop runtimes, and real project data are excluded.
+
+The initial source import was published through the connected GitHub tools. Local `main` tracks `origin/main`; the original offline import commits are preserved on `local-import-20261203`. Terminal GitHub credentials still need configuration before a direct `git push` can be used.
+
+Release binaries belong in GitHub Releases. The desktop ZIP upload failed during browser transfer, and no release has been published. Links into `release/` below refer to local build output, which is absent from a fresh source checkout. Use the development/build instructions below to build from source until a release download is available.
 
 Update `DEVELOPMENT_LOG.md` with material development work and commit it with the related changes. Earlier milestones are documented retrospectively; the initial Git import preserves the current 0.3.0 snapshot rather than reconstructing earlier Git commits.
 
