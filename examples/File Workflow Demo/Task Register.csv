@@ -1,0 +1,7 @@
+﻿"Task ID","Task","Owner","Type","Start","Finish","Progress (%)","Depends on"
+"T-01","Confirm scope","Alex","task","2026-12-07","2026-12-08","100",""
+"T-02","Design the prototype","Sam","task","2026-12-09","2026-12-11","60","T-01"
+"T-03","Build the prototype","Alex","task","2026-12-14","2026-12-17","25","T-02"
+"T-04","Validate the result","Jordan","task","2026-12-18","2026-12-21","0","T-03"
+"T-05","Prepare the handoff","Sam","task","2026-12-22","2026-12-22","0","T-04"
+"M-01","Ready for review","Alex","milestone","2026-12-23","2026-12-23","0","T-05"

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+# Preserve CSV bytes so the saved validation hash survives checkout.
+*.csv -text
+*.ico binary
+*.png binary
+*.jpg binary

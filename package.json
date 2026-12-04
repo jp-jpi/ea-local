@@ -1,0 +1,22 @@
+{
+  "name": "ea-local-chat",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Local project files, task editing, validation and Gantt views with optional ChatGPT plan sign-in.",
+  "main": "desktop/main.cjs",
+  "author": "Jacob Porter",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "electron .", "start:web": "node server.mjs", "test": "node --test", "dist:win": "electron-builder --win portable --x64" },
+  "devDependencies": { "electron": "45.5.0", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "local.ea.prototype",
+    "productName": "EA Local",
+    "directories": { "output": "release" },
+    "files": ["desktop/**/*", "lib/**/*", "public/**/*", "server.mjs", "package.json"],
+    "asar": true,
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "desktop/icon.ico", "signExecutable": false },
+    "portable": { "artifactName": "EA-Local-${version}-Windows-x64.exe" }
+  }
+}

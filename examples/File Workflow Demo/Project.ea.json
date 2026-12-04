@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "412792f9-079f-44a0-bf90-16690a45b834",
+  "name": "File Workflow Demo",
+  "description": "Synthetic launch tasks for trying the local file workflow. These are examples, not commitments.",
+  "calendar": "Monday–Friday; no holidays",
+  "register": "Task Register.csv"
+}

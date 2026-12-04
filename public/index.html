@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local project files, task registers and Gantt views with optional AI assistance.">
+  <title>EA Local 0.3.0 · Project workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">ea</span><span>Executive Assistant <span class="brand-local">Local</span></span></a>
+    <div class="header-actions"><span class="read-only">Local project workspace</span><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Manage usage</a></div>
+  </header>
+  <div id="notice" class="notice hidden" role="alert"><span id="noticeText"></span><button id="dismissNotice" class="icon-button" aria-label="Dismiss notification">×</button></div>
+  <main class="workspace">
+    <section class="chat-panel" aria-label="Executive assistant chat">
+      <div class="panel-heading"><div><span class="eyebrow">YOUR ASSISTANT</span><h1>Plan clearly.<br>Check the details.</h1></div><button id="newChat" class="quiet-button" title="Clear this conversation">New chat</button></div>
+      <section class="connection-card" aria-label="AI connection">
+        <div class="connection-head"><span id="connectionDot" class="connection-dot"></span><strong id="connectionTitle">Connect your AI</strong><span class="provider-tag">OpenAI</span></div>
+        <p id="connectionDetail">Use your ChatGPT plan for eligible AI requests. The sample preview works without signing in.</p>
+        <div id="signedOutControls">
+          <label id="accountChoiceLabel" class="hidden" for="accountChoice">Saved account</label>
+          <select id="accountChoice" class="hidden" aria-label="Account to connect"><option value="">Connect a new ChatGPT account</option></select>
+          <button id="signIn" class="signin-button" data-oai-siwc-button>Continue with ChatGPT</button>
+        </div>
+        <div id="signedInControls" class="hidden"><div class="model-row"><label for="model">Model</label><button id="refreshModels" class="text-button">Refresh</button></div><select id="model" aria-label="Available model"></select><div class="connected-footer"><span>Using ChatGPT plan</span><button id="signOut" class="text-button">Sign out</button></div></div>
+      </section>
+      <div id="messages" class="messages" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
+        <div id="welcome" class="welcome"><span class="assistant-mark" aria-hidden="true">ea</span><h2>A workspace for the next step.</h2><p>Create or open a project on the right. Chat can inspect its register, edit task drafts, and save when asked.</p><div class="prompt-list"><button class="prompt" data-prompt="Validate the selected project, show its Gantt, and explain any issues.">Validate this project<span aria-hidden="true">+</span></button><button class="prompt" data-prompt="Read the selected project and explain its dependencies, reported progress, and whether it has unsaved changes.">Review dependencies and progress<span aria-hidden="true">+</span></button></div><p class="welcome-note">All project controls work without AI sign-in. Samples are read-only.</p></div>
+      </div>
+      <form id="chatForm" class="composer"><label class="sr-only" for="message">Message the executive assistant</label><textarea id="message" rows="2" maxlength="6000" placeholder="Ask about the selected project…"></textarea><div class="composer-footer"><span id="chatStatus" role="status">Sign in to start an AI conversation</span><button id="send" class="send-button" type="submit" disabled>Send</button><button id="stop" class="quiet-button hidden" type="button">Stop</button></div></form>
+      <p class="chat-footnote">Project tasks are sent to ChatGPT when tools are used. Local file paths stay in the app. Chat and sign-in tokens stay in memory.</p>
+    </section>
+
+    <section class="project-panel" aria-label="Project inspection">
+      <div class="project-heading"><div><span class="eyebrow">PROJECT WORKSPACE</span><h2 id="projectName">Prototype launch</h2><p id="projectDescription">Create, edit, check, and save ordinary project files.</p></div><span id="projectKind" class="sample-label">Synthetic data</span></div>
+      <section class="file-workflow" aria-label="Local project files">
+        <div class="file-toolbar"><button id="newProject" class="send-button" data-file-action>New project</button><button id="openProject" class="outline-button" data-file-action>Open project</button><button id="saveProject" class="outline-button" data-workspace-action>Save project</button><button id="reloadProject" class="quiet-button" data-workspace-action>Reload files</button></div>
+        <p id="fileIntro">Choose where the project lives. Its CSV register opens in Excel or a text editor; its HTML Gantt opens in a browser.</p>
+        <div id="fileDetails" class="hidden"><div class="file-state-row"><strong id="saveState" role="status">Saved</strong><button id="showFolder" class="text-button" data-workspace-action>Show folder in File Explorer</button></div><code id="folderPath" class="file-path"></code><div class="file-links"><button id="openRegister" class="quiet-button" data-workspace-action>Open saved register</button><button id="openGantt" class="quiet-button" data-workspace-action>Open saved Gantt</button></div><p id="artifactError" class="file-error hidden" role="alert"></p><p class="file-help">Task Register.csv is the task source. Save refreshes Gantt.html and Validation.json. External edits? Use Reload files before continuing.</p></div>
+      </section>
+      <div class="project-controls"><div class="sample-control"><label for="sample">Task register</label><select id="sample"><option value="baseline">Prototype launch</option><option value="dependency-error">Prototype launch · with defects</option></select></div><button id="preview" class="outline-button">Run local check</button></div>
+      <div class="metrics" aria-label="Project metrics"><div><span>Tasks & milestones</span><strong id="taskCount">—</strong></div><div><span>Reported progress</span><strong id="completion">—</strong></div><div><span>Validation</span><strong id="validationStatus">—</strong></div></div>
+      <div class="artifact-card"><div class="artifact-toolbar"><div class="tabs" role="tablist" aria-label="Project view"><button id="timelineTab" role="tab" aria-selected="true" aria-controls="timelineView" class="tab active">Timeline</button><button id="registerTab" role="tab" aria-selected="false" aria-controls="registerView" class="tab" tabindex="-1">Task register</button></div><span id="sourceBadge" class="source-badge">Local preview · no AI usage</span></div>
+        <div id="timelineView" role="tabpanel" aria-labelledby="timelineTab"><div class="chart-scroll" id="chart"></div><div class="legend"><span><i class="legend-planned"></i>Planned</span><span><i class="legend-progress"></i>Reported progress</span><span><i class="legend-milestone"></i>Milestone</span><span class="calendar-note">Mon–Fri · no holidays</span></div></div>
+        <div id="registerView" role="tabpanel" aria-labelledby="registerTab" class="hidden"><div class="register-actions"><span id="registerHint">Sample register · read-only</span><button id="addTask" class="send-button" data-workspace-action>Add task</button></div><div class="table-scroll"><table><thead><tr><th>Task</th><th>Owner</th><th>Start</th><th>Finish</th><th>Progress</th><th>Depends on</th><th><span class="sr-only">Edit task</span></th></tr></thead><tbody id="taskRows"></tbody></table></div></div>
+      </div>
+      <section class="findings-card" aria-label="Validation findings"><div class="findings-header"><h3>Validation findings</h3><span id="findingCount">—</span></div><div id="findings"></div></section>
+      <p id="progressBasis" class="project-note"></p>
+      <details class="limits"><summary>What this check covers</summary><p>Unique task IDs, required titles, owners, real dates, date order, milestone dates, progress from 0–100%, missing dependencies, self-links, cycles, and zero-lag finish-to-start sequencing.</p><p>This check does not establish resource capacity, critical path, holidays, baseline adherence, closure evidence, or compliance with the EA spreadsheet template. This version supports 500 tasks per project.</p></details>
+    </section>
+  </main>
+  <dialog id="planDialog"><span class="eyebrow">CONNECTION READY</span><h2>You’re using your ChatGPT plan</h2><p>Eligible AI requests in EA Local use the allowance and limits of your ChatGPT plan. You can manage this app’s access and usage in ChatGPT settings.</p><p>Signing in does not import your ChatGPT conversations, memories, or connected apps.</p><div class="dialog-actions"><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Manage usage</a><button id="closePlanDialog" class="send-button">Got it</button></div></dialog>
+  <dialog id="projectDialog"><form id="projectForm"><span class="eyebrow">ORDINARY FILES, YOUR FOLDER</span><h2>Create a project</h2><p>The next step opens a Windows folder chooser. A new folder with the project name will be created inside it.</p><label for="newProjectName">Project name</label><input id="newProjectName" maxlength="120" required placeholder="For example, Office renovation"><label for="newProjectDescription">Description (optional)</label><textarea id="newProjectDescription" rows="2" maxlength="2000"></textarea><label for="projectTemplate">Starting register</label><select id="projectTemplate"><option value="empty">Empty register</option><option value="baseline">Copy the synthetic launch sample</option></select><p id="projectFormError" class="file-error" role="alert"></p><div class="dialog-actions"><button type="button" id="cancelProject" class="quiet-button">Cancel</button><button id="createProject" type="submit" class="send-button">Choose folder & create</button></div></form></dialog>
+  <dialog id="taskDialog" class="task-dialog"><form id="taskForm"><span class="eyebrow">TASK REGISTER</span><h2 id="taskDialogTitle">Add task</h2><p>Apply changes to the draft, then use Save project to write the files.</p><div class="task-fields"><label>Task ID<input id="taskId" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}" placeholder="Assigned automatically if blank"></label><label>Type<select id="taskType"><option value="task">Task</option><option value="milestone">Milestone</option></select></label><label class="full-field">Task title<input id="taskTitle" required maxlength="300"></label><label class="full-field">Owner<input id="taskOwner" maxlength="150" placeholder="Leave blank if unknown"></label><label>Start<input id="taskStart" type="date"></label><label>Finish<input id="taskFinish" type="date"></label><label>Progress (%)<input id="taskProgress" type="number" min="0" max="100" step="any" required value="0"></label><label>Depends on<input id="taskDependencies" placeholder="T-001; T-002"></label></div><p class="file-help">Dates may stay blank in a draft. Validation errors must be resolved before saving. Milestones use the same start and finish date.</p><p id="taskFormError" class="file-error" role="alert"></p><div class="dialog-actions"><button type="button" id="removeTask" class="danger-button">Remove task</button><span class="dialog-spacer"></span><button type="button" id="cancelTask" class="quiet-button">Cancel</button><button id="applyTask" type="submit" class="send-button">Apply to draft</button></div></form></dialog>
+</body>
+</html>

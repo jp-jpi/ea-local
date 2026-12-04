@@ -1,0 +1,103 @@
+{
+  "generatedAt": "2026-11-30T20:11:55.497Z",
+  "sourceFile": "Task Register.csv",
+  "sourceHash": "b4eb731e270c5ebfd6b8546e94531a584379d54729f0866a7ded8d0b84fc0095",
+  "projectId": "412792f9-079f-44a0-bf90-16690a45b834",
+  "name": "File Workflow Demo",
+  "sourceVersion": "local-1",
+  "status": "PASS",
+  "taskCount": 6,
+  "errors": 0,
+  "warnings": 0,
+  "completion": 0.39999999999999997,
+  "completionBasis": "Planned working-day weighted progress; excludes milestones. Reported progress is not verified completion evidence.",
+  "findings": [],
+  "chart": {
+    "start": "2026-12-07",
+    "finish": "2026-12-23",
+    "calendar": "Monday–Friday; no holidays",
+    "tasks": [
+      {
+        "id": "T-01",
+        "title": "Confirm scope",
+        "owner": "Alex",
+        "type": "task",
+        "start": "2026-12-07",
+        "finish": "2026-12-08",
+        "progress": 1,
+        "dependsOn": [],
+        "workingDays": 2
+      },
+      {
+        "id": "T-02",
+        "title": "Design the prototype",
+        "owner": "Sam",
+        "type": "task",
+        "start": "2026-12-09",
+        "finish": "2026-12-11",
+        "progress": 0.6,
+        "dependsOn": [
+          "T-01"
+        ],
+        "workingDays": 3
+      },
+      {
+        "id": "T-03",
+        "title": "Build the prototype",
+        "owner": "Alex",
+        "type": "task",
+        "start": "2026-12-14",
+        "finish": "2026-12-17",
+        "progress": 0.25,
+        "dependsOn": [
+          "T-02"
+        ],
+        "workingDays": 4
+      },
+      {
+        "id": "T-04",
+        "title": "Validate the result",
+        "owner": "Jordan",
+        "type": "task",
+        "start": "2026-12-18",
+        "finish": "2026-12-21",
+        "progress": 0,
+        "dependsOn": [
+          "T-03"
+        ],
+        "workingDays": 2
+      },
+      {
+        "id": "T-05",
+        "title": "Prepare the handoff",
+        "owner": "Sam",
+        "type": "task",
+        "start": "2026-12-22",
+        "finish": "2026-12-22",
+        "progress": 0,
+        "dependsOn": [
+          "T-04"
+        ],
+        "workingDays": 1
+      },
+      {
+        "id": "M-01",
+        "title": "Ready for review",
+        "owner": "Alex",
+        "type": "milestone",
+        "start": "2026-12-23",
+        "finish": "2026-12-23",
+        "progress": 0,
+        "dependsOn": [
+          "T-05"
+        ],
+        "workingDays": 0
+      }
+    ]
+  },
+  "limitations": [
+    "Monday–Friday calendar; no holidays.",
+    "Zero-lag finish-to-start dependencies only.",
+    "No resource-capacity, critical-path, baseline, closure-evidence, or EA workbook-format certification."
+  ]
+}
