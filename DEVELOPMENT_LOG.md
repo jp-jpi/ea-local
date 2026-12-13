@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.0** | Hierarchy, task-form validation, direct CSV saves, dependency dropdowns, and named desktop delivery. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Existing head 9363097 verified. User authorized publishing the completed 0.4.0 changes and this log; publication is the next action. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.0 source and this log published as [1927618](https://github.com/jp-jpi/ea-local/commit/1927618d98c4dd4e7edae568dd577d6058759fd4). All 19 changed blob IDs and the complete 35-file tree match the reviewed local index. Remote main and private visibility verified. Local main/origin/main aligned with a clean working tree. |
 | Desktop delivery | **Installed with Desktop and Start menu shortcuts** | Executable: C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker identifies 0.4.0; installed app.asar hash matches the folder build. |
 | Build | 0.4.0 folder build succeeds | release/build-0.4.0/win-unpacked/Executive Assistant.exe. Eleven packaged application runtime/source files match source. No 0.4.0 single-file portable executable or GitHub binary release was produced. |
 | Project files | Milestone → Task → Subtask, numbers 1 / 1.1 / 1.1.1 | Normal CSV remains in the user-selected folder. Save item validates and writes it immediately. Save project accepts existing imported findings. |
@@ -21,7 +21,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last confirmed in **0.2.1** | User confirmed ChatGPT sign-in, model discovery, and a read-only sample response with no errors. New write tools have automated/mock coverage only. |
 | Existing example / user data | Original synthetic example unchanged; no real project upgraded | Old flat registers migrate in memory and require a save to write the new format. Previous CSV and original project metadata are backed up. The old EA Local window and user's Excel session were left untouched. |
 
-**Immediate next action:** publish and verify the reviewed source/log through the connected GitHub tools, preserving main history. Then complete the native checkpoint below when the file chooser can be operated reliably.
+**Immediate next action:** complete the native task-entry/save/reopen checkpoint below when the file chooser can be operated reliably. The reviewed 0.4.0 source is published; this publication record accompanies a documentation follow-up.
 
 ## Next verification steps
 
@@ -191,3 +191,13 @@ Updated the README, this log's current status, and the local development instruc
 **Native verification:** the isolated 0.4.0 window launched and showed the correct version, sample hierarchy, calendar-day progress and Gantt summary bars. Open project displayed the native file chooser. The computer-use helper could read the chooser but its indexed/pointer/keyboard actions did not reliably reach the file-name field; full native entry/save/reopen remains **unverified**. The isolated test processes were closed after the check. The older EA Local app and the user's existing Excel window were not modified or closed. No real user project was upgraded or overwritten during QA.
 
 **Limits / next action:** publish this source and log to the existing private main branch without force, verify the remote objects, and align local tracking. Finish the native checkpoint when the chooser is accessible. Live provider writes and a GitHub binary release remain unverified/deferred; neither blocks local controls or the installed executable. README now documents the resulting behavior and migration steps.
+
+### December 13 2026 Version 0.4.0 source published and verified
+
+Published the reviewed 0.4.0 source, tests, build/install scripts, README and running development log to private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local) on main using the connected GitHub tools, as requested. Source commit: [1927618d98c4dd4e7edae568dd577d6058759fd4](https://github.com/jp-jpi/ea-local/commit/1927618d98c4dd4e7edae568dd577d6058759fd4), parent 9363097e46eb19bcb6e7e7395bc045abb9ee5ec1. No force push or visibility change occurred.
+
+**Verification:** all 19 changed uploaded blob IDs equal the staged local objects; the full 35-file tree 2d859a4d20c88424e57f38d1f33d28f8184bd251 equals the reviewed local tree. GitHub main points to that commit. Read back DEVELOPMENT_LOG.md and package.json at the immutable commit and verified their object IDs. Repository visibility remains private. Imported the exact verified commit object locally, checked its ancestry, and advanced local main and origin/main together; the working tree was clean. The synthetic example CSV still matches its saved validation hash and is unchanged. Secrets, account registration, real project data, QA data, dependencies, caches and runtime binaries are excluded.
+
+This documentation follow-up records the verified publication; its final commit is available in Git history. No code or verification outcome changed after the source publication. The installed 0.4.0 executable remains the local delivery; no GitHub binary release was published.
+
+**Next action:** finish the native checkpoint and separately verify live provider writes. The implemented changes, local installation and source publication are complete; those two verification gaps remain explicit.
