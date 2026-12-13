@@ -2,48 +2,45 @@
 
 EA Local is a Windows desktop executive assistant prototype with optional ChatGPT assistance and ordinary local project files. This file is the running development record for the application in this folder. It records changes, decisions, verification, unresolved issues, and the next action needed to resume work.
 
-Created and last updated: **2026-12-03**. Dates use America/Denver. Entries for earlier work were recorded retrospectively on this date from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
+Created: **2026-12-03**. Last updated: **2026-12-13**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
 
 This local application log is separate from the EA governance Development Log and Backlog in Google Drive. Creating this file does not update those records. The example task register contains synthetic demonstration tasks and does not track application development.
 
 ## Current status
 
-| Area | State as of December 3 2026 | Evidence or qualification |
+| Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.3.0** | [package.json](package.json). |
-| GitHub transfer | Source published to private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local) on `main` | All 33 source/example/documentation files were uploaded and their Git object IDs verified. The source import is commit [947d209](https://github.com/jp-jpi/ea-local/commit/947d20993d657ec310fe8b4ead303670ba5806fd). Local `main` tracks `origin/main`. |
-| Desktop delivery | Folder build and ZIP are present locally; GitHub release upload remains open | Run [EA Local.exe](<release/win-unpacked/EA Local.exe>) with the other runtime files beside it. The [0.3.0 ZIP](release/EA-Local-0.3.0-Windows-x64.zip) can be extracted elsewhere. Presence and ZIP hash were checked on December 3. A later browser upload failed; GitHub returned no published release. |
-| ChatGPT connection | Live sign-in, model discovery, and a sample tool response were confirmed in **0.2.1** | User confirmed that an answer appeared with no errors. This result does not verify the new 0.3.0 write tools. |
-| Project file workflow | Implemented in **0.3.0** | Create/open, draft task editing, validation, Gantt, save/reload, backups, and opening saved files. Final native interface check remains open. |
-| Project and validation tests | **16 focused tests last passed on November 30** | Filesystem round trips, conflict protection, backup preservation, validation, and direct model-tool execution. These tests were not rerun for this documentation update. |
-| Full integration suite | Latest complete run remains unverified | **36 tests passed** before the final two HTTP workflow cases were added. There are currently **38 test cases**. The last expanded run encountered sandbox restrictions on loopback connections. |
-| Example project | Six tasks; validation **PASS** | Reopened through the project code on December 3. T-02 is currently at **60%**. The saved validation report's CSV hash matches the register. |
-| Single-file portable executable | **0.3.0 packaging remains unresolved** | The last attempt failed when the sandbox prevented `makensis.exe` from starting. The older 0.2.1 portable executable does not include the file workflow. |
+| Application source | Version **0.4.0** | Hierarchy, task-form validation, direct CSV saves, dependency dropdowns, and named desktop delivery. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Existing head 9363097 verified. User authorized publishing the completed 0.4.0 changes and this log; publication is the next action. |
+| Desktop delivery | **Installed with Desktop and Start menu shortcuts** | Executable: C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker identifies 0.4.0; installed app.asar hash matches the folder build. |
+| Build | 0.4.0 folder build succeeds | release/build-0.4.0/win-unpacked/Executive Assistant.exe. Eleven packaged application runtime/source files match source. No 0.4.0 single-file portable executable or GitHub binary release was produced. |
+| Project files | Milestone → Task → Subtask, numbers 1 / 1.1 / 1.1.1 | Normal CSV remains in the user-selected folder. Save item validates and writes it immediately. Save project accepts existing imported findings. |
+| Validation | All calendar dates allowed; entry validation before mutation | Milestones and tasks with subtasks roll up leaf dates/progress. Parent and dependency selection use dropdowns. |
+| Automated verification | **44/44 tests pass on December 13** | Full node --test suite, including filesystem migration/backups, hierarchy/rollups, immediate saves, invalid-entry rejection, and both HTTP workflow tests. Syntax/reference checks also pass. |
+| Native verification | Launch and sample hierarchy/Gantt observed in 0.4.0 | Native project chooser opened, but the computer-use helper could not reliably operate it. Full native task-entry/save/reopen check remains open. |
+| Live provider verification | Last confirmed in **0.2.1** | User confirmed ChatGPT sign-in, model discovery, and a read-only sample response with no errors. New write tools have automated/mock coverage only. |
+| Existing example / user data | Original synthetic example unchanged; no real project upgraded | Old flat registers migrate in memory and require a save to write the new format. Previous CSV and original project metadata are backed up. The old EA Local window and user's Excel session were left untouched. |
 
-**Immediate next action:** complete the desktop save and reopen check below. No ChatGPT sign-in is needed for that check. Source publication is complete; desktop binary publication remains a separate open item.
+**Immediate next action:** publish and verify the reviewed source/log through the connected GitHub tools, preserving main history. Then complete the native checkpoint below when the file chooser can be operated reliably.
 
 ## Next verification steps
 
-1. Run `release/win-unpacked/EA Local.exe`.
-2. Select **Open project** and choose [Project.ea.json](<examples/File Workflow Demo/Project.ea.json>) from the example folder. Confirm that six tasks appear and the project folder path is displayed.
-3. In **Task register**, edit **T-02 — Design the prototype** from 60% to 50%, apply the draft, and select **Save project**.
-4. Use **Show folder in File Explorer** and **Open saved register**. Confirm that the CSV has **50** in T-02's **Progress (%)** column. Confirm that **Open saved Gantt** opens the generated HTML.
-5. Close and reopen the application, open the same project, and confirm that T-02 remains at 50%.
-6. Record the actual result here. Until this check is completed, keep the native workflow marked unverified.
+1. Save any wanted work in the older EA Local window and close it. A second launch may focus an already running instance. Keep the existing Excel document safe; close its CSV before the app writes if Excel locks it.
+2. Open the **Executive Assistant** Desktop shortcut. Confirm version **0.4.0** in the header. No ChatGPT connection is needed for project controls.
+3. Create a separate test project with an empty register. Add a milestone, use **+ Task**, and attempt Save item with a missing title or finish before start. Confirm field feedback and no added row.
+4. Correct the task using a Saturday/Sunday span and Save item. Open saved CSV and confirm the new row is already present without another Save project click.
+5. Add subtasks; confirm numbers 1.1.1 / 1.1.2, calculated summary fields, and named dependencies selected through the scope and predecessor dropdowns.
+6. Close/reopen the app and that test project. Confirm the saved hierarchy survives and the Gantt uses the same data. Record the actual native result here.
+7. Separately, reconnect ChatGPT and request a task edit; verify the shared draft changes and save only when requested. Inspect the actual CSV. Automated provider mocks do not establish real account eligibility.
 
-After that checkpoint:
-
-- Retry uploading the existing desktop ZIP and checksum file to a GitHub prerelease. The previous upload and browser recovery failed; no release was published. Keep this separate from the completed source upload.
-- Verify a live chat request that reads the real project, changes a task draft, and saves only when explicitly requested. Inspect the resulting CSV and Gantt. Record model/account access only at a non-secret level.
-- Retry the full `node --test` suite in an execution context that permits its loopback test server. Record the command, result, and date. Mock results establish tool orchestration, not live account eligibility.
-- Retry `scripts/build-desktop.ps1` to finish the 0.3.0 single-file portable executable. Record any new approval outcome, compiler error, or successful artifact. The previous approval requests failed to process; their outcome does not establish the state of a future attempt.
+GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide the current local delivery.
 
 ## Decisions in effect
 
 - Deliver a local Windows desktop application. A browser-based development mode also exists.
 - Store each real project's data in a user-selected folder. `Task Register.csv` is the task source; `Project.ea.json` supplies project identity and settings. `Gantt.html` and `Validation.json` are generated views.
 - Keep the file workflow usable without AI sign-in. Buttons and model tools operate on the same workspace and draft.
-- Separate draft changes from saving. Validate before saving, preserve the previous CSV when it changes, and detect external edits before replacing the register. Show partial export failures accurately.
+- Validate task changes before accepting them. The task form saves directly to CSV; model edits remain drafts until saving is requested. Preserve previous CSV bytes, detect external edits, and report partial export failures accurately. Existing imported findings do not veto Save project.
 - Keep samples read-only. Creating a real project may copy the synthetic baseline into its own folder.
 - OpenAI is the only implemented provider. Other providers and consumer subscription arrangements have not been implemented or verified.
 - Keep authentication tokens, app chat, and unsaved drafts in process memory. Restarting requires reconnecting and reopening a project. Saved project files remain on disk.
@@ -171,3 +168,26 @@ Updated the README, this log's current status, and the local development instruc
 **Result:** the source, tests, scripts, synthetic example, documentation, and running development history are on GitHub. Desktop ZIP publication, native interface verification, live AI writes, and the final full test run remain open.
 
 **Next action:** complete the desktop save/reopen checkpoint. Retry binary publication through GitHub Releases when the upload surface is available, and record the actual outcome.
+
+### December 13 2026 Hierarchy, entry validation, direct saves and accessible desktop delivery in 0.4.0
+
+**Request:** make builds easy to locate; ensure added tasks reach the Excel-readable file; remove Mon–Fri boundary restrictions; reject invalid tasks inside the form; structure the project as milestones containing tasks containing subtasks with 1 / 1.1 / 1.1.1 numbering; replace typed dependency IDs with scoped dropdowns. The user explicitly requested pushing the completed work to GitHub.
+
+**Changes:**
+
+- Added lib/hierarchy.mjs for shared numbering, parent/child traversal, dependency scopes, legacy migration, and summary rollups. Milestones are goal containers. Tasks with subtasks also summarize their leaf work. Inclusive calendar-day weighting avoids double counting container rows.
+- Updated lib/project.mjs and lib/workspace.mjs to allow weekends, validate entries before mutation, reject malformed hierarchy/cycles/dependency order, and provide field-level errors. Unrelated existing imported findings remain visible but do not prevent project saves. Unknown owners remain warnings.
+- The form now uses **Save item** and a dedicated save-task endpoint. A successful submission writes Task Register.csv immediately and regenerates exports; failures keep the editor open and do not add a phantom item. CSV path and saved time are visible. Excel must reopen an already displayed CSV to see external changes; write locks produce a retry message.
+- Replaced free-text dependency input with number/title selections, containing task/milestone/project scopes, and removable selections. Added parent dropdowns, Add milestone, per-row + Task / + Subtask, inline errors, calculated summary fields, indented register rows, and summary spans in the shared Gantt.
+- Schema 2 CSV includes Number and Parent ID while retaining stable Task IDs. An old flat register opens as Imported work in memory; former point milestones are preserved as same-day tasks. No automatic disk rewrite occurs on open. The first upgrade save backs up the original CSV and project JSON. The existing committed example was intentionally left unchanged.
+- Aligned model tool parents/types/number resolution with the same hierarchy and validation. Model edits stay drafts; explicit save behavior is preserved. No new live-provider claim is made.
+- Updated the build name to Executive Assistant, versioned build output by version, added File → Open application folder and About, and added scripts/install-local.ps1. It installs the complete runtime under the current user's Apps folder and creates Desktop/Start menu shortcuts, with guards against unrelated directories/shortcuts and updating a running installed copy. Account registration retains the existing EA Local path.
+- Tightened save fingerprints to track exactly the bytes written, preventing a later external editor version from being silently adopted as the saved baseline. Kept backups, external-edit conflict checks, fixed managed paths, and explicit partial export status.
+
+**Automated verification:** all **44 tests pass** in the full node --test run, including HTTP file/model workflows that were previously unverified. Coverage includes immediate CSV persistence, rejected entries without mutation, weekend spans, parent/child numbering, rollups, scoped dependency choices/cross-level cycles, migration with both original files backed up, external-edit protection, export errors, and draft/save distinction. JavaScript syntax, literal interface element references (88 references, none missing), and PowerShell installer syntax checks pass.
+
+**Build and installation verification:** the 0.4.0 folder build succeeded using the installed pinned Electron runtime. Eleven packaged application runtime/source files match current source. Installed to **C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe**. The ready marker identifies 0.4.0, the installed app.asar hash matches the build, and both shortcut files exist with the correct target. The Desktop shortcut is **C:\Users\Jacob\Desktop\Executive Assistant.lnk**.
+
+**Native verification:** the isolated 0.4.0 window launched and showed the correct version, sample hierarchy, calendar-day progress and Gantt summary bars. Open project displayed the native file chooser. The computer-use helper could read the chooser but its indexed/pointer/keyboard actions did not reliably reach the file-name field; full native entry/save/reopen remains **unverified**. The isolated test processes were closed after the check. The older EA Local app and the user's existing Excel window were not modified or closed. No real user project was upgraded or overwritten during QA.
+
+**Limits / next action:** publish this source and log to the existing private main branch without force, verify the remote objects, and align local tracking. Finish the native checkpoint when the chooser is accessible. Live provider writes and a GitHub binary release remain unverified/deferred; neither blocks local controls or the installed executable. README now documents the resulting behavior and migration steps.

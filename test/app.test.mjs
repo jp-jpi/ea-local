@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApplication } from '../server.mjs';
@@ -276,17 +276,19 @@ test('desktop file workflow works signed out and opens only the managed project 
   assert.equal((await h.session()).connected, false);
   assert.equal((await h.request('/api/workspace/create', { name: 'Offline Test', description: '', template: 'empty' }, { 'x-ea-csrf': 'wrong' })).status, 403);
   const created = await (await h.request('/api/workspace/create', { name: 'Offline Test', description: '', template: 'empty', path: 'ignored-arbitrary-path' })).json();
-  assert.equal(created.workspace.folder, path.join(h.dataDir, 'Offline Test'));
-  const added = await (await h.request('/api/workspace/task', { mode: 'create', expectedRevision: created.workspace.revision, task: { title: 'Offline task', owner: 'Sample owner', start: '2027-01-04', finish: '2027-01-05', progress: .5, type: 'task', dependsOn: [] } })).json();
-  assert.equal(added.workspace.dirty, true);
-  const saved = await (await h.request('/api/workspace/save', { expectedRevision: added.workspace.revision })).json();
+  assert.equal(created.workspace.folder, path.join(await realpath(h.dataDir), 'Offline Test'));
+  const goal = await (await h.request('/api/workspace/save-task', { mode: 'create', expectedRevision: created.workspace.revision, task: { title: 'Offline milestone', owner: 'Sample owner', parentId: null, type: 'milestone', start: '', finish: '', progress: 0, dependsOn: [] } })).json();
+  const parentId = goal.workspace.project.tasks[0].id;
+  const invalid = await h.request('/api/workspace/save-task', { mode: 'create', task: { title: 'Bad task', owner: '', type: 'task', parentId, start: '2027-01-05', finish: '2027-01-04', progress: 0, dependsOn: [] } });
+  assert.equal(invalid.status, 422); assert.match((await invalid.json()).fields.finish, /Finish/);
+  const saved = await (await h.request('/api/workspace/save-task', { mode: 'create', expectedRevision: goal.workspace.revision, task: { title: 'Offline task', owner: 'Sample owner', start: '2027-01-04', finish: '2027-01-05', progress: .5, type: 'task', parentId, dependsOn: [] } })).json();
   assert.equal(saved.workspace.dirty, false);
   assert.match(await readFile(saved.workspace.files.register, 'utf8'), /Offline task/);
   assert.equal((await h.request('/api/workspace/file', { key: '../private' })).status, 400);
   await h.request('/api/workspace/file', { key: 'folder' }); assert.equal(shown, saved.workspace.folder);
   await h.request('/api/workspace/file', { key: 'register' }); assert.equal(opened, saved.workspace.files.register);
   const reopened = await (await h.request('/api/workspace/open', {})).json();
-  assert.equal(reopened.workspace.project.tasks[0].title, 'Offline task');
+  assert.equal(reopened.workspace.project.tasks[1].title, 'Offline task');
   const preview = await (await h.request('/api/project?sample=workspace')).json(); assert.equal(preview.result.completion, .5);
 });
 
@@ -295,7 +297,8 @@ test('HTTP model calls change the shared draft then save the actual register', a
   const h = await harness(t, {
     projectAccess: { chooseParent: async () => h.dataDir },
     bufferedResponses: [
-      call('add_task', { title: 'Model task', owner: 'Synthetic owner', type: 'task', start: '2027-01-04', finish: '2027-01-05', progress_percent: 20, depends_on: [] }, 'add'),
+      call('add_task', { title: 'Model milestone', owner: 'Synthetic owner', type: 'milestone', parent_id: '', start: '', finish: '', progress_percent: 0, depends_on: [] }, 'milestone'),
+      call('add_task', { title: 'Model task', owner: 'Synthetic owner', type: 'task', parent_id: '1', start: '2027-01-04', finish: '2027-01-05', progress_percent: 20, depends_on: [] }, 'add'),
       call('save_project', {}, 'save'),
       call('validate_project', {}, 'validate'),
       { status: 'completed', output: [answer('Saved and checked the register.')] }
@@ -306,7 +309,7 @@ test('HTTP model calls change the shared draft then save the actual register', a
   const response = await h.request('/api/chat', { message: 'Add a synthetic task and save the project.', model: 'model-test', sampleId: 'workspace' });
   const events = (await response.text()).trim().split('\n').map(JSON.parse);
   assert.equal(events.at(-1).type, 'done');
-  assert.equal(events.filter(e => e.type === 'workspace_update').length, 2);
+  assert.equal(events.filter(e => e.type === 'workspace_update').length, 3);
   assert.equal(events.find(e => e.type === 'tool_result').result.status, 'PASS');
   assert.match(await readFile(h.workspace.snapshot().files.register, 'utf8'), /Model task/);
   const outputs = h.config.responseCalls.at(-1).input.filter(i => i.type === 'function_call_output');

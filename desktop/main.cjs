@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+// Preserve the existing account-registration folder across the display-name change.
 app.setName('EA Local');
 app.setAppUserModelId('local.ea.prototype');
 if (process.env.EA_LOCAL_DATA_DIR) app.setPath('userData', path.resolve(process.env.EA_LOCAL_DATA_DIR));
@@ -75,8 +76,9 @@ else {
       }
     });
     origin = await localApp.listen(0);
+    app.setAboutPanelOptions({ applicationName: 'Executive Assistant', applicationVersion: app.getVersion(), version: app.getVersion() });
     window = new BrowserWindow({
-      title: 'EA Local', icon: path.join(__dirname, 'icon.ico'), width: 1380, height: 960, minWidth: 920, minHeight: 680,
+      title: 'Executive Assistant', icon: path.join(__dirname, 'icon.ico'), width: 1380, height: 960, minWidth: 920, minHeight: 680,
       show: false, backgroundColor: '#f2f5f7',
       webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, devTools: !app.isPackaged }
     });
@@ -89,8 +91,13 @@ else {
     });
     window.webContents.on('will-attach-webview', event => event.preventDefault());
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { label: 'File', submenu: [{ label: 'Quit EA Local', accelerator: 'Alt+F4', click: requestQuit }] },
-      { label: 'View', submenu: [{ role: 'reload' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }] }
+      { label: 'File', submenu: [
+        { label: 'Open application folder', click: () => openManagedPath(app.isPackaged ? path.dirname(process.execPath) : path.resolve(__dirname, '..')).catch(error => dialog.showErrorBox('Could not open application folder', error.message)) },
+        { type: 'separator' },
+        { label: 'Quit Executive Assistant', accelerator: 'Alt+F4', click: requestQuit }
+      ] },
+      { label: 'View', submenu: [{ role: 'reload' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }] },
+      { label: 'Help', submenu: [{ label: 'About Executive Assistant', click: () => app.showAboutPanel() }] }
     ]));
     window.once('ready-to-show', () => window.show());
     await window.loadURL(origin);

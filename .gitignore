@@ -16,3 +16,4 @@ Backups/
 projects/
 Thumbs.db
 .DS_Store
+.qa-data/

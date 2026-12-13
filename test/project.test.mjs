@@ -7,9 +7,9 @@ test('healthy control has six tasks and independently calculated progress', () =
   const result = runProjectTool('baseline');
   assert.equal(result.status, 'PASS'); assert.equal(result.taskCount, 6);
   assert.deepEqual(result.findings, []);
-  // 2*1 + 3*.6 + 4*.25 + 2*0 + 1*0 = 4.8 of 12 planned work days.
-  assert.ok(Math.abs(result.completion - 0.4) < 1e-10);
-  assert.equal(result.chart.start, '2026-12-07'); assert.equal(result.chart.finish, '2026-12-23');
+  // 2*1 + 3*.6 + 4*.25 + 4*0 + 1*0 = 4.8 of 14 calendar days.
+  assert.ok(Math.abs(result.completion - 4.8 / 14) < 1e-10);
+  assert.equal(result.chart.start, '2026-12-07'); assert.equal(result.chart.finish, '2026-12-22');
 });
 test('deliberate defects produce exact rule/task pairs', () => {
   const result = runProjectTool('dependency-error');
@@ -23,15 +23,15 @@ test('calendar calculations reject rolled dates and count leap/weekend boundarie
   assert.equal(workingDays('2026-12-12', '2026-12-13'), 0);
   assert.equal(workingDays('2026-12-14', '2026-12-11'), null);
 });
-test('validation rejects duplicates, out-of-bounds progress, invalid milestones, and cycles', () => {
+test('validation rejects duplicates, invalid hierarchy, out-of-bounds progress, and cycles', () => {
   const sample = getSample('baseline');
-  sample.tasks[0].dependsOn = ['T-03']; sample.tasks[1].progress = 1.2;
-  sample.tasks[5].finish = '2026-12-24'; sample.tasks.push({ ...sample.tasks[0] });
+  sample.tasks[1].dependsOn = ['T-03']; sample.tasks[2].progress = 1.2;
+  sample.tasks[5].parentId = null; sample.tasks.push({ ...sample.tasks[1] });
   const rules = new Set(validateProject(sample).findings.map(f => f.rule));
-  for (const rule of ['DEPENDENCY_CYCLE', 'PROGRESS', 'MILESTONE', 'DUPLICATE_ID']) assert.ok(rules.has(rule), rule);
+  for (const rule of ['DEPENDENCY_CYCLE', 'PROGRESS', 'PARENT', 'DUPLICATE_ID']) assert.ok(rules.has(rule), rule);
 });
 test('empty, malformed rows, and malformed dependency lists do not produce false passes', () => {
-  assert.equal(validateProject({ tasks: [] }).status, 'FAIL');
+  assert.equal(validateProject({ tasks: [] }).status, 'REVIEW');
   const sample = getSample('baseline'); sample.tasks[0].dependsOn = 7; sample.tasks.push(null);
   const result = validateProject(sample); assert.equal(result.status, 'FAIL');
   assert.ok(result.findings.some(f => f.rule === 'DEPENDENCY_LIST'));
