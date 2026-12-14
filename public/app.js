@@ -6,6 +6,7 @@ const $ = id => document.getElementById(id);
 let session, workspace, selectedProject, busy = false, controller, currentTab = 'timeline', hasModels = false, editingTask = null, editorRevision;
 let selectedDependencies = new Set();
 let selectedSource = 'baseline', saving = false;
+let savedProjects = { projects: [], warning: null, restoreError: null };
 const fieldIds = EDITOR_FIELDS;
 function applyAIVisibility(visible) {
   if (typeof visible !== 'boolean') return;
@@ -39,8 +40,7 @@ function updateControls() {
   for (const button of document.querySelectorAll('[data-finding-action]')) button.disabled = busy;
   $('registerHint').textContent = isWorkspace() ? 'Milestones → tasks → subtasks. Changes save automatically.' : 'Sample hierarchy · read-only';
   $('saveState').textContent = saving ? 'Saving…' : isWorkspace() ? `Saved automatically${workspace.savedAt ? ` · ${new Date(workspace.savedAt).toLocaleTimeString()}` : ''}` : 'Read-only sample';
-  $('resumeProject').classList.toggle('hidden', !workspace || isWorkspace()); $('resumeProject').disabled = busy || !workspace;
-  $('resumeProject').textContent = workspace ? `Current project: ${workspace.project.name}` : 'Current project';
+  for (const button of document.querySelectorAll('[data-project-id]')) button.disabled = busy || button.dataset.available !== 'true';
   $('retryFileUpdates').classList.toggle('hidden', !workspace?.artifactError);
 }
 function setBusy(value) {
@@ -52,6 +52,32 @@ function setBusy(value) {
   updateControls();
 }
 function resetMessages() { document.querySelectorAll('.message').forEach(m => m.remove()); $('welcome').classList.remove('hidden'); }
+function applyProjectLibrary(value) {
+  savedProjects = value || { projects: [] };
+  $('projectListStatus').textContent = savedProjects.warning || savedProjects.restoreError || (savedProjects.projects.length ? 'Choose a project. The last opened project returns automatically next time.' : 'No saved projects yet. Create a project or add an existing one once.');
+  $('projectList').replaceChildren();
+  for (const entry of savedProjects.projects) {
+    const row = document.createElement('li'), button = document.createElement('button'), name = document.createElement('strong'), location = document.createElement('small'), status = document.createElement('span');
+    button.type = 'button'; button.className = 'saved-project'; button.dataset.projectId = entry.id; button.dataset.available = String(entry.available);
+    name.textContent = entry.name; location.textContent = entry.folder; location.title = entry.folder;
+    status.textContent = !entry.available ? 'Unavailable — use Add existing project if its files moved' : entry.current ? 'Current project' : `Last opened ${new Date(entry.lastOpenedAt).toLocaleString()}`;
+    button.setAttribute('aria-label', `Open ${entry.name}${entry.current ? ', current project' : ''}${entry.available ? '' : ', unavailable'}`);
+    button.classList.toggle('current-project', entry.current); button.append(name, location, status); row.append(button); $('projectList').append(row);
+    button.addEventListener('click', async () => {
+      try {
+        const result = await workspaceAction('open', { projectId: entry.id }, { clearChat: true, message: 'Project opened. Changes save automatically.' });
+        if (result?.workspace) $('projectsDialog').close();
+      } catch (error) {
+        $('projectListStatus').textContent = error.message;
+        notice(error.message);
+      }
+    });
+  }
+  updateControls();
+}
+async function refreshProjectLibrary() {
+  const result = await api('/api/projects'); applyProjectLibrary(result.projects);
+}
 function addMessage(role, text, state = '') {
   $('welcome').classList.add('hidden');
   const article = document.createElement('article'); article.className = `message ${role}`;
@@ -137,6 +163,7 @@ async function workspaceAction(action, body = {}, { clearChat = false, message }
     if (result.workspace) applyWorkspace(result.workspace);
     if (clearChat) resetMessages();
     if (message) notice(result.workspace?.artifactError || message, result.workspace?.artifactError ? 'error' : 'success');
+    if (result.projects) { applyProjectLibrary(result.projects); if (result.projects.warning) notice(result.projects.warning); }
     return result;
   } finally { saving = false; setBusy(false); }
 }
@@ -273,6 +300,7 @@ async function loadSession() {
   if (session.flash) { notice(session.flash.message, session.flash.kind); if (session.flash.firstConnection && session.flash.kind === 'success') $('planDialog').showModal(); }
   if (session.workspace) applyWorkspace(session.workspace);
   else if (['baseline', 'dependency-error'].includes(session.sampleId)) selectedSource = session.sampleId;
+  applyProjectLibrary(session.projects);
   if (session.messages?.length) for (const m of session.messages) addMessage(m.role, m.text, m.role === 'assistant' ? 'Completed' : '');
   if (session.connected) await refreshModels(); else { hasModels = false; $('chatStatus').textContent = 'Sign in to start an AI conversation'; setBusy(false); }
 }
@@ -290,7 +318,7 @@ async function sendMessage(message) {
     const handle = event => {
       if (event.type === 'status') { $('chatStatus').textContent = event.message; reply.status.textContent = event.message; }
       if (event.type === 'delta') reply.body.textContent += event.text;
-      if (event.type === 'workspace_update') applyWorkspace(event.workspace);
+      if (event.type === 'workspace_update') { applyWorkspace(event.workspace); if (event.projects) applyProjectLibrary(event.projects); }
       if (event.type === 'tool_result' || event.type === 'tool_activity') {
         if (event.type === 'tool_result') renderProject(event.result, 'ai_tool');
         const note = document.createElement('div'); note.className = 'tool-note';
@@ -317,7 +345,7 @@ async function sendMessage(message) {
     controller = null; setBusy(false); $('chatStatus').textContent = succeeded ? 'Ready · using ChatGPT plan' : 'Response not completed · retry or reconnect'; $('message').focus();
   }
 }
-$('projectMenu').addEventListener('click', () => $('projectsDialog').showModal());
+$('projectMenu').addEventListener('click', async () => { $('projectsDialog').showModal(); try { await refreshProjectLibrary(); } catch (error) { $('projectListStatus').textContent = error.message; } });
 $('closeProjects').addEventListener('click', () => $('projectsDialog').close());
 $('newProject').addEventListener('click', () => { $('projectsDialog').close(); $('projectForm').reset(); $('projectFormError').textContent = ''; $('projectDialog').showModal(); });
 $('cancelProject').addEventListener('click', () => $('projectDialog').close());
@@ -326,7 +354,7 @@ $('projectForm').addEventListener('submit', async event => {
   try { const result = await workspaceAction('create', { name: $('newProjectName').value, description: $('newProjectDescription').value, template: $('projectTemplate').value }, { clearChat: true, message: 'Project files created. Use Show folder to find them in File Explorer.' }); if (result && !result.canceled) $('projectDialog').close(); }
   catch (error) { $('projectFormError').textContent = error.message; }
 });
-$('openProject').addEventListener('click', () => { $('projectsDialog').close(); workspaceAction('open', {}, { clearChat: true, message: 'Project opened. Changes save automatically.' }).catch(error => notice(error.message)); });
+$('openProject').addEventListener('click', async () => { try { const result = await workspaceAction('import', {}, { clearChat: true, message: 'Project added to your list.' }); if (result?.workspace) $('projectsDialog').close(); } catch (error) { $('projectListStatus').textContent = error.message; notice(error.message); } });
 $('refreshProject').addEventListener('click', () => workspaceAction('reload', {}, { clearChat: true, message: 'Project refreshed from disk.' }).catch(error => notice(error.message)));
 $('retryFileUpdates').addEventListener('click', () => workspaceAction('save', {}, { message: 'Project file updates retried.' }).catch(error => notice(error.message)));
 async function chooseProjectSource(source) {
@@ -337,7 +365,6 @@ async function chooseProjectSource(source) {
   catch (error) { selectedSource = previous; notice(error.message); }
   finally { setBusy(false); }
 }
-$('resumeProject').addEventListener('click', () => chooseProjectSource('workspace'));
 for (const button of document.querySelectorAll('[data-source]')) button.addEventListener('click', () => chooseProjectSource(button.dataset.source));
 for (const [id, key] of [['showFolder', 'folder'], ['openRegister', 'register'], ['openGantt', 'gantt']]) $(id).addEventListener('click', () => workspaceAction('file', { key }).catch(error => notice(error.message)));
 $('addItem').addEventListener('click', () => openTaskEditor());
@@ -386,5 +413,7 @@ function selectTab(which) {
 for (const id of ['timeline', 'register']) { $(id + 'Tab').addEventListener('click', () => selectTab(id)); $(id + 'Tab').addEventListener('keydown', event => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); selectTab(currentTab === 'timeline' ? 'register' : 'timeline'); $(currentTab + 'Tab').focus(); } }); }
 try {
   await loadSession(); await preview();
+  if (savedProjects.restoreError) { notice(savedProjects.restoreError); if (!$('planDialog').open) $('projectsDialog').showModal(); }
+  else if (savedProjects.warning) notice(savedProjects.warning);
   const signoutNote = sessionStorage.getItem('ea-signout-note'); if (signoutNote) { notice(signoutNote, 'success'); sessionStorage.removeItem('ea-signout-note'); }
 } catch (error) { notice(error.message || 'The local app could not be initialized. Reload the page.'); }

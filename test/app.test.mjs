@@ -290,7 +290,7 @@ test('desktop file workflow works signed out and opens only the managed project 
   assert.equal((await h.request('/api/workspace/file', { key: '../private' })).status, 400);
   await h.request('/api/workspace/file', { key: 'folder' }); assert.equal(shown, saved.workspace.folder);
   await h.request('/api/workspace/file', { key: 'register' }); assert.equal(opened, saved.workspace.files.register);
-  const reopened = await (await h.request('/api/workspace/open', {})).json();
+  const reopened = await (await h.request('/api/workspace/open', { projectId: created.projects.projects[0].id })).json();
   assert.equal(reopened.workspace.project.tasks.length, 2); assert.equal(reopened.workspace.project.tasks[0].reportingDate, '2027-01-05');
   assert.equal(reopened.workspace.project.tasks[1].title, 'Offline task');
   const preview = await (await h.request('/api/project?sample=workspace')).json(); assert.equal(preview.result.completion, .5);
@@ -339,4 +339,43 @@ test('an accepted model change stays saved when its following response fails', a
   assert.equal(events.at(-1).type, 'error'); assert.equal(h.workspace.snapshot().dirty, false);
   assert.equal(events.filter(e => e.type === 'workspace_update').length, 1);
   assert.match(await readFile(h.workspace.snapshot().files.register, 'utf8'), /Persisted before response failure/);
+});
+
+test('saved-project selection avoids the chooser, imports once, and restores on application startup', async t => {
+  let chooserCalls = 0;
+  const h = await harness(t, { projectAccess: {
+    chooseParent: async () => h.dataDir,
+    chooseProjectFile: async () => { chooserCalls++; return h.workspace.snapshot().files.project; }
+  } });
+  const alpha = await (await h.request('/api/workspace/create', { name: 'Saved Alpha', description: '', template: 'empty' })).json();
+  await h.request('/api/workspace/create', { name: 'Saved Beta', description: '', template: 'empty' });
+  const listed = await (await h.request('/api/projects')).json(); assert.equal(listed.projects.projects.length, 2);
+  const alphaId = alpha.projects.projects[0].id;
+  const selected = await (await h.request('/api/workspace/open', { projectId: alphaId, path: 'ignored-arbitrary-path' })).json();
+  assert.equal(selected.workspace.project.name, 'Saved Alpha'); assert.equal(chooserCalls, 0);
+  assert.equal((await h.request('/api/workspace/open', { projectId: 'unknown' })).status, 404);
+  assert.equal(h.workspace.snapshot().project.name, 'Saved Alpha');
+  const imported = await (await h.request('/api/workspace/import', {})).json(); assert.equal(chooserCalls, 1); assert.equal(imported.projects.projects.length, 2);
+  assert.equal(imported.projects.projects[0].id, alphaId);
+  const restarted = await createApplication({ dataDir: h.dataDir, projectAccess: {} });
+  const origin = await restarted.listen(0);
+  try {
+    const session = await (await fetch(`${origin}/api/session`)).json();
+    assert.equal(session.workspace.project.name, 'Saved Alpha'); assert.equal(session.projects.projects.length, 2);
+    assert.equal(session.projects.projects.find(p => p.current).id, alphaId);
+  } finally { restarted.server.closeAllConnections(); await new Promise(resolve => restarted.server.close(resolve)); }
+});
+
+test('startup exposes an unavailable last project without silently opening another saved project', async t => {
+  const h = await harness(t, { projectAccess: { chooseParent: async () => h.dataDir } });
+  await h.request('/api/workspace/create', { name: 'Available Project', description: '', template: 'empty' });
+  const missing = await (await h.request('/api/workspace/create', { name: 'Missing Project', description: '', template: 'empty' })).json();
+  await rm(missing.workspace.files.project);
+  const restarted = await createApplication({ dataDir: h.dataDir, projectAccess: {} });
+  const origin = await restarted.listen(0);
+  try {
+    const session = await (await fetch(`${origin}/api/session`)).json();
+    assert.equal(session.workspace, null); assert.match(session.projects.restoreError, /Missing Project/);
+    assert.equal(session.projects.projects.length, 2); assert.equal(session.projects.projects.find(p => p.name === 'Missing Project').available, false);
+  } finally { restarted.server.closeAllConnections(); await new Promise(resolve => restarted.server.close(resolve)); }
 });

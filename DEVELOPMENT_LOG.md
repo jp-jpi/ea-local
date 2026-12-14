@@ -10,26 +10,26 @@ This local application log is separate from the EA governance Development Log an
 
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.4** | Native AI menu with a Show AI features checkbox and remembered visibility preference. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.4 source/log published as [508b1e7](https://github.com/jp-jpi/ea-local/commit/508b1e799d78f9ff29887b7004cf9da9425c42a1). All nine changed blob IDs and the complete 38-file tree match the reviewed local index. Remote main, immutable log readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.4 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime matches build; Desktop/Start menu shortcut targets verified. |
-| Build | 0.4.4 folder build succeeds | release/build-0.4.4/win-unpacked/Executive Assistant.exe. Twelve packaged source files match exactly; runtime metadata matches. |
+| Application source | Version **0.4.5** | Persistent saved-project list, direct project selection and automatic last-project restoration. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.5 publication is pending; prior 0.4.4 history remains intact. |
+| Desktop delivery | **0.4.5 build ready; installation pending app closure** | Stable target: C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. The installed 0.4.4 instance must close before replacement. |
+| Build | 0.4.5 folder build succeeds | release/build-0.4.5/win-unpacked/Executive Assistant.exe. Packaged app passed project selection and full restart checks. |
 | AI visibility | AI → Show AI features | Unchecked hides chat, connection/model controls, usage link and AI source badge; workspace uses the available width. Showing restores current in-memory chat/connection. |
 | View preference | Saved locally and remembered | ui-settings.json under the Electron user-data folder. Tested hidden mode across page reload and full app restart in an isolated profile. |
-| Project behavior | 0.4.3 autosave and project controls retained | No project format or persistence changes in this version. |
-| Automated verification | **55/55 existing tests pass on December 13** | JavaScript/preload syntax and all 204 literal UI references also pass. |
-| Native verification | Actual packaged executable passed visibility and restart checks | Hide/show, full-width layout, preserved unsent prompt, page reload and full restart were observed. Isolated test profile; no sign-in or real project. |
-| Live provider verification | Last user-confirmed in **0.2.1** | Independent from visibility changes; new write behavior has mock/HTTP coverage. |
-| Existing user data | Untouched | Only installation files changed; QA preference is in the ignored test profile. Committed example unchanged. |
+| Project behavior | Last loaded local project returns automatically | Projects lists named saved entries; choosing one avoids the file chooser. Older projects need Add existing project once. Autosave and project data format retained. |
+| Automated verification | **62/62 tests pass on December 13** | JavaScript/preload syntax and all 209 literal UI references also pass. |
+| Native verification | Actual 0.4.5 packaged executable passed project-list and restart checks | Beta restored at startup; Alpha selected from the list; full close/restart restored Alpha. Isolated profile with synthetic projects; no sign-in. |
+| Live provider verification | Last user-confirmed in **0.2.1** | Project-list model tools have injected-tool/HTTP coverage; no new live provider run claimed. |
+| Existing user data | Project files untouched | Only synthetic projects were used for QA. The running 0.4.4 instance has no active real workspace to carry over. Committed example unchanged. |
 
-**Immediate next action:** use the existing Desktop shortcut and AI → Show AI features to choose the preferred layout. Version 0.4.4 is installed and its source is published.
+**Immediate next action:** close the installed 0.4.4 instance, install and verify 0.4.5, and publish the reviewed source and log to GitHub.
 
 ## Next verification steps
 
-1. Launch the existing Executive Assistant shortcut and confirm **0.4.4**.
-2. Open **AI → Show AI features**. Toggle the check to hide/show the AI panel; local project controls remain available and the layout expands when hidden.
-3. The preference is remembered for the next launch. Packaged-app hide/show, reload and restart checks have passed in an isolated profile.
-4. Separately verify requested AI record changes against a live connected account when needed. Visibility toggling itself does not require sign-in.
+1. Launch the existing Executive Assistant shortcut after updating and confirm **0.4.5**.
+2. Use **Projects → Add existing project…** once for a project from an earlier version, or **New project**. It then appears in the saved list.
+3. Close and reopen the app: the last loaded project should return. Use **Projects** to select another named entry without browsing. These paths passed packaged-app checks with synthetic projects.
+4. Separately verify requested AI record changes against a live connected account when needed. Project selection and restoration do not require sign-in.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -41,7 +41,7 @@ GitHub binary publication and a self-extracting portable executable remain defer
 - Validate item changes before accepting them, then save automatically through both the form and model tools. Draft proposals stay in chat. Preserve prior CSV bytes, detect outside edits, and report partial exports accurately. Opening older projects waits for the next accepted change before upgrading disk files.
 - Keep samples read-only. Creating a real project may copy the synthetic baseline into its own folder.
 - OpenAI is the only implemented provider. Other providers and consumer subscription arrangements have not been implemented or verified.
-- Keep authentication tokens, app chat, and unsaved drafts in process memory. Restarting requires reconnecting and reopening a project. Saved project files remain on disk.
+- Keep authentication tokens, app chat, and unaccepted form entries in process memory. Restarting requires reconnecting to ChatGPT; the last loaded local project reopens automatically. Saved project files remain in their original folders. A separate local project-library.json stores only project selection metadata.
 - Treat reported progress as reported data. Structural validation does not establish resource capacity, critical path, holidays, baseline performance, closure evidence, or compliance with the full EA framework.
 
 ## Maintaining this log
@@ -308,3 +308,18 @@ This follow-up records the verified publication; its final commit is available i
 Published the reviewed source, preload, README and running log as [508b1e799d78f9ff29887b7004cf9da9425c42a1](https://github.com/jp-jpi/ea-local/commit/508b1e799d78f9ff29887b7004cf9da9425c42a1), preserving parent 10491c3ad808fe5d9d5f827c79b32ab0ce3ffcd4 without force. All nine changed blob IDs and the complete 38-file tree 0f829c5a88b08e3019a851ce8cb0937f78609b95 equal the reviewed staged source. GitHub main, immutable log readback and private visibility were verified. Imported the exact commit locally and aligned main/origin/main with a clean working tree. The original example CSV and validation hash are unchanged. User settings/account data, real projects, QA data, dependencies, caches and runtime binaries are excluded.
 
 This follow-up records the verified publication; its final commit is available in Git history. No application code changed after the passing 55-test run, successful packaged hide/show/reload/restart checks or verified 0.4.4 build/install. The isolated test app is closed. The installed executable and existing shortcuts are ready; no GitHub binary release was created.
+
+
+### December 13 2026 Saved project list and automatic restoration in 0.4.5
+
+**Request:** remember the last loaded project across launches, and let the user select another project from a list rather than browsing files or folders each time.
+
+**Changes:** added lib/project-library.mjs with a local, versioned project-library.json under the existing Electron user-data folder. It records named projects, stable opaque selection IDs, file locations, last-opened timestamps and the last selection. New projects and one-time imports register automatically; opening the same project deduplicates its path. Startup loads the last selection before serving the UI. Projects now shows selectable saved entries with location, current status and availability; Add existing project is the separate one-time native file chooser for older or moved files. Model list_projects/open_project tools use the same library and opaque IDs; local file paths are excluded from model list results. Closing waits for queued library writes. The local catalog is excluded from Git.
+
+**Failure handling:** an unavailable last selection remains listed and produces an explanation instead of opening another project silently. A failed selection preserves the currently open workspace. Unreadable catalog bytes are preserved with a visible session-only warning. Atomic catalog writes report failure without claiming the selection was persisted. Project CSV/metadata formats and automatic item saves are unchanged. No user project was moved or rewritten. The running 0.4.4 app was inspected read-only and had no active real workspace to seed; projects from older versions need Add existing project once.
+
+**Automated verification:** 62/62 tests passed. New tests cover persistent selection, stable IDs, path deduplication, opening without the chooser, one-time import, startup restoration, missing last files, recovery by choosing another entry, corrupt catalog preservation, queued/failed catalog writes, model selection and path redaction. JavaScript/preload syntax checks passed; all 209 literal UI references resolve. Existing synthetic example bytes are preserved.
+
+**Build and native verification:** the 0.4.5 folder build succeeded; thirteen packaged source files match the source and runtime package metadata matches. Actual packaged-app checks used an isolated profile and two synthetic projects. Beta opened automatically at startup; Projects listed Beta and Alpha; clicking Alpha opened it without a file chooser. After a full close and restart, Alpha opened automatically. The QA instances were closed. No ChatGPT sign-in, live model operation or real project edit was performed.
+
+**Delivery state:** installation awaits closure of the running 0.4.4 instance. The 0.4.5 build is ready at release/build-0.4.5/win-unpacked/Executive Assistant.exe. Source/log publication is pending. Existing application paths and shortcuts remain the delivery targets.

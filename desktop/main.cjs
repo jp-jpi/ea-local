@@ -30,6 +30,7 @@ async function requestQuit() {
   askingToQuit = true;
   try {
     await localApp?.workspace.queue.catch(() => {});
+    await localApp?.projectLibrary?.queue.catch(() => {});
     await settingsQueue;
     quitting = true; app.quit();
   } finally { askingToQuit = false; }
@@ -57,6 +58,7 @@ else {
     const { createApplication } = await import(pathToFileURL(path.join(__dirname, '..', 'server.mjs')).href);
     localApp = await createApplication({
       dataDir: path.join(app.getPath('userData'), 'registration'),
+      projectLibraryFile: path.join(app.getPath('userData'), 'project-library.json'),
       projectAccess: {
         async chooseParent(name) {
           const result = await dialog.showOpenDialog(window, { title: `Choose a parent folder for ${name || 'the new project'}`, defaultPath: app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
