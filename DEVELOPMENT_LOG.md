@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 14 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.7** | A dependent item may start on or after its predecessor finish date, including the same day. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.7 publication pending; prior history preserved. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.7 source/log published as [aac4a64](https://github.com/jp-jpi/ea-local/commit/aac4a64d49fb7efa446a44b16ea8a8092417ac28). All nine changed blobs and the complete 42-file tree match the reviewed index. Remote main, validator/log readback, private visibility and local alignment verified. |
 | Desktop delivery | **0.4.7 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, archive/build equality and both shortcut targets verified. |
 | Build | 0.4.7 folder build succeeds | release/build-0.4.7/win-unpacked/Executive Assistant.exe. Fourteen packaged source files and runtime metadata match. |
 | Dependency rule | Successor start >= predecessor finish | Shared item/project validation and AI guidance agree. Earlier starts remain errors; hierarchy and dependency-cycle checks retain their existing behavior. |
@@ -21,7 +21,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed. |
 | Existing user data | No project records edited by this change | QA used synthetic temporary projects. Committed example unchanged. |
 
-**Immediate next action:** finish GitHub publication, then launch the existing Desktop shortcut. A dependent item may now start on its predecessor finish date.
+**Immediate next action:** launch the existing Desktop shortcut. Version 0.4.7 is installed and published; a dependent item may now start on its predecessor finish date.
 
 ## Next verification steps
 
@@ -364,3 +364,8 @@ Version 0.4.6 source, tests, README and running log were published to private jp
 **Verification:** all 68 tests passed. New tests cover same-day/later acceptance, earlier rejection, milestone reporting-date boundaries, same-day tasks and subtasks saving/reopening, and byte preservation after rejecting an earlier start. The calculated-summary navigation fixture now uses a genuinely earlier child date, so its original finding remains meaningful. Syntax and diff checks pass; the committed synthetic example is unchanged. No new native dependency-entry or live provider check is claimed.
 
 **Delivery:** the 0.4.7 folder build succeeded. Fourteen packaged source files and runtime metadata match. The installed 0.4.6 window was closed under the user’s standing test-project instruction after it prevented installation. Version 0.4.7 then installed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/archive equality and both existing shortcut targets were verified. No project files were edited during delivery. Source publication is pending.
+
+
+### December 14 2026 Verified publication of 0.4.7
+
+Source, tests, README and running log were published to private jp-jpi/ea-local main as aac4a64d49fb7efa446a44b16ea8a8092417ac28. All nine changed blob IDs and the full 42-file tree match the reviewed index, tree fe317a5fca210c39bc325f7f1de1b626136fa606. Remote main, immutable validator/development-log readback and local branch alignment were verified with prior history preserved. Version 0.4.7 is installed at the stable executable path with verified runtime and shortcuts. All 68 tests pass; same-day dependencies save/reopen and earlier starts remain rejected. No new native dependency-entry check, live provider run or binary upload is claimed. This documentation follow-up records completed delivery.
