@@ -14,14 +14,6 @@ async function requestQuit() {
   askingToQuit = true;
   try {
     await localApp?.workspace.queue.catch(() => {});
-    if (localApp?.workspace.isDirty() && window && !window.isDestroyed()) {
-      const { response } = await dialog.showMessageBox(window, { type: 'warning', title: 'Unsaved project changes', message: 'Save the task register before closing?', detail: 'Draft edits are only in memory until saved to the project folder.', buttons: ['Save and close', 'Discard and close', 'Cancel'], defaultId: 2, cancelId: 2, noLink: true });
-      if (response === 2) return;
-      if (response === 0) {
-        try { const state = await localApp.workspace.save(); if (state.artifactError) { await dialog.showMessageBox(window, { type: 'warning', message: state.artifactError }); } }
-        catch (error) { dialog.showErrorBox('The project was not saved', error.message); return; }
-      }
-    }
     quitting = true; app.quit();
   } finally { askingToQuit = false; }
 }
@@ -52,10 +44,6 @@ else {
         async chooseProjectFile() {
           const result = await dialog.showOpenDialog(window, { title: 'Open Project.ea.json or Task Register.csv', defaultPath: app.getPath('documents'), properties: ['openFile'], filters: [{ name: 'EA project or task register', extensions: ['json', 'csv'] }] });
           return result.canceled ? null : result.filePaths[0];
-        },
-        async confirmDiscard() {
-          const { response } = await dialog.showMessageBox(window, { type: 'warning', title: 'Unsaved project changes', message: 'Discard the current draft?', detail: 'The saved register will stay on disk. Unsaved task edits will be lost.', buttons: ['Keep draft', 'Discard draft'], defaultId: 0, cancelId: 0, noLink: true });
-          return response === 1;
         },
         showFolder: openManagedPath,
         openFile: openManagedPath

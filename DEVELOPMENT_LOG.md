@@ -10,25 +10,26 @@ This local application log is separate from the EA governance Development Log an
 
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.2** | Clickable validation findings, corresponding editors and field/row highlights. Prior hierarchy/reporting-date behavior retained. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.2 source and log published as [3c625a8](https://github.com/jp-jpi/ea-local/commit/3c625a86ae2266117214694a1f1b263b8a5b024b). All 10 changed blob IDs and the complete 37-file tree matched the reviewed local index. Main, log readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.2 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime equals the build; Desktop/Start menu shortcuts verified. |
-| Build | 0.4.2 folder build succeeds | release/build-0.4.2/win-unpacked/Executive Assistant.exe. Eleven packaged source files match exactly; runtime metadata matches. |
-| Project files | Schema 3 retained | No format migration added for navigation. No real project changed. |
-| Validation navigation | Error/warning buttons switch to the register and target editable source fields | Missing milestone dates lead to the milestone; calculated summary dates lead to leaf work; empty containers open Add Item at the correct parent; samples navigate read-only rows. ID repair uses CSV guidance. |
-| Automated verification | **54/54 tests pass on December 13** | Seven new destination tests and HTTP module serving coverage; all existing validation, file and provider-mock tests pass. Syntax and 199 literal UI references pass. |
-| Native verification | Warning and error navigation plus save/reload passed in an isolated source harness | Owner warning opened task 1.4 and highlighted Owner. QA Reviewer saved to CSV; warning cleared. Dependency error opened task 1.5 with highlighted controls. Reload files preserved the correction. Synthetic data; chooser stubbed. Other destinations have automated coverage only. |
-| Live provider verification | Last confirmed in **0.2.1** | Historical read-only response confirmed by user. Live model write tools remain unverified. |
+| Application source | Version **0.4.3** | One Projects menu; automatic persistence for all accepted changes, including model edits; no project-save step or main register dropdown. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Previous verified head 0fb6b5b. Publication of the reviewed 0.4.3 source/log follows final review under the user’s standing instruction. |
+| Desktop delivery | **0.4.3 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime matches build; Desktop/Start menu targets verified. |
+| Build | Final 0.4.3 folder build succeeds | release/build-0.4.3/win-unpacked/Executive Assistant.exe. Eleven packaged source files match exactly; runtime metadata matches. |
+| Project controls | Projects → New / Open / read-only samples | Current project return appears only while viewing samples. Refresh from disk is under Files and recovery; retry file updates appears after partial write/export failures. |
+| Persistence | Every accepted add/update/remove saves automatically | Item forms use Add item / Done. Model tools use the same persistence; separate save_project tool removed. Invalid or conflicting changes remain unaccepted. |
+| Project files | Schema 3 retained; migration waits for an accepted change | Opening old files does not rewrite them or create an unsaved-project prompt. The next accepted change upgrades with backups. |
+| Automated verification | **55/55 tests pass on December 13** | Model/UI API autosave including legacy task route, removals, backups/conflicts, migration on edit, and a saved change surviving a later model-response failure. Syntax and 201 literal UI references pass. |
+| Native verification | Simplified controls, sample switching and Done autosave passed in synthetic source harness | Projects menu observed; switched to sample and back; Done saved Autosave QA in the CSV and cleared the owner warning; window closed normally. Native chooser stubbed. |
+| Live provider verification | Last user-confirmed in **0.2.1** | New model write behavior has automated/mock coverage only. |
 | Existing user data | Untouched | QA used ignored synthetic projects; original committed example unchanged. |
 
-**Immediate next action:** use the existing Desktop shortcut to review findings in the intended project. Version 0.4.2 is installed and its source is published; this documentation follow-up records the verified publication.
+**Immediate next action:** publish and verify the 0.4.3 source/log; then use the existing Desktop shortcut. Accepted changes save automatically.
 
 ## Next verification steps
 
-1. Launch the existing Executive Assistant shortcut and confirm **0.4.2**. Open the intended project and run local check.
-2. Select a finding, confirm the corresponding editor and highlighted field, then use Save item after correcting it. Verify the refreshed finding list. This flow passed with an owner warning in the synthetic native check.
-3. Exercise remaining routes natively when needed: missing milestone reporting dates, empty project/milestone creation, summary-date source selection, sample read-only navigation, keyboard activation and CSV-only ID repair. Automated destination tests cover these cases; individual native checks have not been claimed.
-4. Separately verify live ChatGPT edits and an explicitly requested save. Provider mocks do not establish live account results.
+1. Launch the existing Executive Assistant shortcut and confirm **0.4.3**. Use Projects → Open project for the intended project.
+2. Add or edit an item and finish with Add item / Done. Verify the saved time and CSV. No separate project-save action is needed. This edit flow passed natively with synthetic data.
+3. After editing CSV in Excel, use Files and recovery → Refresh from disk. External changes remain protected from overwrite. Retry file updates is for a reported partial export/metadata failure.
+4. Separately verify requested AI changes against a live connected account. The automated tests establish persistence and orchestration, not live provider access.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -37,7 +38,7 @@ GitHub binary publication and a self-extracting portable executable remain defer
 - Deliver a local Windows desktop application. A browser-based development mode also exists.
 - Store each real project's data in a user-selected folder. `Task Register.csv` is the task source; `Project.ea.json` supplies project identity and settings. `Gantt.html` and `Validation.json` are generated views.
 - Keep the file workflow usable without AI sign-in. Buttons and model tools operate on the same workspace and draft.
-- Validate task changes before accepting them. The task form saves directly to CSV; model edits remain drafts until saving is requested. Preserve previous CSV bytes, detect external edits, and report partial export failures accurately. Existing imported findings do not veto Save project.
+- Validate item changes before accepting them, then save automatically through both the form and model tools. Draft proposals stay in chat. Preserve prior CSV bytes, detect outside edits, and report partial exports accurately. Opening older projects waits for the next accepted change before upgrading disk files.
 - Keep samples read-only. Creating a real project may copy the synthetic baseline into its own folder.
 - OpenAI is the only implemented provider. Other providers and consumer subscription arrangements have not been implemented or verified.
 - Keep authentication tokens, app chat, and unsaved drafts in process memory. Restarting requires reconnecting and reopening a project. Saved project files remain on disk.
@@ -253,3 +254,26 @@ Early short-lived launcher attempts did not expose a stable window; keeping the 
 Published the reviewed 0.4.2 source, tests, README and running log to private main as [3c625a86ae2266117214694a1f1b263b8a5b024b](https://github.com/jp-jpi/ea-local/commit/3c625a86ae2266117214694a1f1b263b8a5b024b), preserving parent ba45e45dad2dd625f5542b0ce261aa42d294d6c9 without force. All 10 changed blob IDs and the full 37-file tree cc86fc8059e0556dc43ae9a10a6e9bb7c8bfabcc match the reviewed staged source. GitHub main, immutable log readback and private visibility were verified. Local main/origin/main were aligned with the exact verified commit and a clean working tree. The original synthetic example remains unchanged and its saved CSV validation hash matches. QA data, account metadata, user projects, caches, dependencies and runtime binaries are excluded.
 
 This follow-up records that completed publication; its final commit is available in Git history. No application code changed after the passing 54-test run, successful native warning/error check or verified 0.4.2 build/install. The synthetic test windows are closed and the persistent launcher session exited normally. The installed executable and existing shortcuts are ready; no GitHub binary release was created.
+
+### December 13 2026 Consolidated project controls and automatic saving in 0.4.3
+
+**Request:** remove redundant New/Open/Save/Reload/register-selector controls; automatically save additions and edits; clarify whether changing the register dropdown and opening a project performed the same action.
+
+**Finding:** the old dropdown selected a bundled sample or the already loaded workspace; Open project chose an existing project file on disk. They were distinct internally but presented as competing project selectors. The task form already persisted on Save item, while model tools retained a draft-then-save path. Save project was therefore redundant for forms and still required for model edits.
+
+**Changes:**
+
+- Replaced the main toolbar and Task register dropdown with one **Projects** entry point and an automatic-save status. New/Open live inside that menu; read-only examples are grouped as samples. A Current project return appears while viewing a sample and is hidden for the already selected project. The full CSV path remains visible. File opening and Refresh from disk moved under Files and recovery, with contextual Retry file updates for partial export/metadata failures.
+- The form uses **Add item** to accept a new entry and **Done** to accept an edit. Accepted complete valid changes save immediately and refresh validation/Gantt; incomplete or invalid text stays in the form. There is no second project-save step. Cancel abandons unaccepted form changes.
+- ProjectWorkspace.setTask now delegates to the same validate-and-persist path; removeTask also persists by default. Legacy task HTTP requests, current form requests and model add/update/remove calls all save automatically. Removed save_project from the model tool set, updated model instructions, and kept draft proposals in chat rather than mutable unsaved records.
+- Opening an older register marks a pending format upgrade separately from dirty data; its disk files remain untouched until the next accepted change, which upgrades automatically with CSV/metadata backups. Removed obsolete desktop save/discard prompts. Closing waits for queued writes. External edit hashes, revisions, locks, rejected-entry protection and explicit partial-save outcomes remain in effect.
+
+**Verification:** all **55 tests pass**. Replaced old draft-only expectations with immediate persistence/reopen/backup checks. Extended API coverage for automatic updates through the legacy task route and removals without a persist flag; verified direct model add/update/remove writes and absence of a save tool. Added a failed-following-response case proving the already accepted model change remains saved. Updated migration coverage to upgrade on an accepted edit while preserving both original files. Existing date, hierarchy, finding navigation, OAuth and security tests pass. Syntax checks and 201 literal interface references pass; obsolete dropdown/save/reload IDs are absent.
+
+The first test run after the behavior change passed 50/54: four tests still expected unsaved drafts, a separate save tool or a dirty upgrade state. Those expectations were updated to the requested behavior and the expanded full run passed 55/55.
+
+**Native verification:** an isolated Electron source harness used synthetic data and a stubbed chooser. Observed the single Projects control and automatic-save status; opened Projects, selected a read-only sample and returned to the loaded local project. Clicked its owner warning, entered **Autosave QA**, selected **Done**, and observed Changes saved automatically and 2 errors / 0 warnings. Read the actual synthetic CSV to confirm persistence. Closed the window normally without a project-save prompt; the persistent launcher exited. A final small adjustment hides the Current project return when that project is already selected; it is included in the final build. No real project or authentication state was changed.
+
+**Build / installation:** the final FolderOnly build is release/build-0.4.3/win-unpacked. Installed to **C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe** with the existing Desktop/Start menu shortcuts. Eleven packaged source files match exactly, runtime metadata matches and the installed app.asar hash equals the final build. Both shortcut targets were verified. The original committed example is unchanged. Runtime binaries, QA data and credentials remain excluded from source history.
+
+**Next action:** publish source/README/log to private main under the standing user authorization, verify the remote objects and local alignment. Live provider writes remain an independent check.

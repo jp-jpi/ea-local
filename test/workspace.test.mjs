@@ -20,19 +20,19 @@ async function fixture(t, sampleId = null) {
 const milestone = { id: 'M-ROOT', title: 'Deliver the result', owner: 'Sample owner', type: 'milestone', parentId: null, reportingDate: '2027-01-31', start: '', finish: '', progress: 0, dependsOn: [] };
 const task = { id: 'T-001', title: 'Inspect the prototype', owner: 'Sample owner', type: 'task', parentId: 'M-ROOT', start: '2027-01-04', finish: '2027-01-05', progress: .25, dependsOn: [] };
 
-test('draft edits and explicit save retain CSV backups and reopen ordinary files', async t => {
+test('every accepted change autosaves with backups and reopens without a project-save step', async t => {
   const f = await fixture(t); assert.deepEqual((await readdir(f.state.folder)).sort(), Object.values(FILES).sort());
   const original = await readFile(f.file('register'));
-  await f.workspace.setTask('create', milestone); const draft = await f.workspace.setTask('create', task);
-  assert.equal(draft.dirty, true); assert.deepEqual(await readFile(f.file('register')), original);
-  const saved = await f.workspace.save(draft.revision); assert.equal(saved.dirty, false); assert.equal(saved.artifactError, null);
+  await f.workspace.setTask('create', milestone); const saved = await f.workspace.setTask('create', task);
+  assert.equal(saved.dirty, false); assert.equal(saved.autosave, true); assert.equal(saved.artifactError, null);
   const rows = parseCsv(await readFile(f.file('register'), 'utf8')); assert.deepEqual(rows.find(t => t.id === task.id), task);
   const reopened = await new ProjectWorkspace().openFile(f.file('register')); assert.equal(reopened.project.tasks[1].number, '1.1'); assert.equal(reopened.project.tasks[1].progress, .25);
   const report = JSON.parse(await readFile(f.file('validation'), 'utf8')); assert.equal(report.sourceHash, createHash('sha256').update(await readFile(f.file('register'))).digest('hex'));
   assert.match(await readFile(f.file('gantt'), 'utf8'), /Inspect the prototype/);
-  const backups = await readdir(path.join(f.state.folder, 'Backups')); assert.equal(backups.length, 1); assert.deepEqual(await readFile(path.join(f.state.folder, 'Backups', backups[0])), original);
+  const backups = await readdir(path.join(f.state.folder, 'Backups')); assert.equal(backups.length, 2);
+  assert.ok((await Promise.all(backups.map(n => readFile(path.join(f.state.folder, 'Backups', n))))).some(bytes => bytes.equals(original)));
 });
-test('Save item writes the CSV immediately and rejects bad input without adding an item', async t => {
+test('accepting an item writes the CSV immediately and rejects bad input without adding an item', async t => {
   const f = await fixture(t); await f.workspace.saveTask('create', milestone);
   const original = await readFile(f.file('register')), before = f.workspace.snapshot();
   await assert.rejects(f.workspace.saveTask('create', { ...task, finish: '2027-01-03' }), e => e.code === 'task_validation_error' && Boolean(e.fields.finish));
@@ -136,12 +136,17 @@ test('Gantt scales actual dates, renders containers, and escapes user labels', (
   const chart = { start: '2027-01-04', finish: '2028-04-05', tasks: [{ ...task, number: '1.1', title: '<script>alert(1)</script>', finish: '2028-04-05' }, { ...milestone, number: '1', isSummary: true, start: '2027-01-04', finish: '2028-04-05' }] };
   const svg = ganttSvg(chart, '<img src=x onerror=alert(1)>'); assert.match(svg, /2027/); assert.match(svg, /week columns/); assert.match(svg, /&lt;script&gt;/); assert.doesNotMatch(svg, /<script|<img|<polygon/);
 });
-test('AI hierarchy tools accept visible numbers and share the same validated draft', async t => {
+test('AI item additions, updates and removals save automatically using visible numbers', async t => {
   const f = await fixture(t); const context = { workspace: f.workspace, access: {}, target: 'workspace' };
   await executeProjectTool('add_task', { title: milestone.title, owner: milestone.owner, type: 'milestone', parent_id: '', reporting_date: milestone.reportingDate, start: '', finish: '', progress_percent: 0, depends_on: [] }, context);
   const added = await executeProjectTool('add_task', { title: task.title, owner: task.owner, type: task.type, parent_id: '1', start: task.start, finish: task.finish, progress_percent: 25, depends_on: [] }, context);
-  assert.equal(added.state.dirty, true); assert.equal(added.result.project.tasks[1].number, '1.1'); assert.ok(!JSON.stringify(added.result).includes(f.parent));
-  await executeProjectTool('save_project', {}, context); assert.equal(parseCsv(await readFile(f.file('register'), 'utf8'))[1].title, task.title);
+  assert.equal(added.state.dirty, false); assert.equal(added.result.autosave, true); assert.equal(added.result.project.tasks[1].number, '1.1'); assert.ok(!JSON.stringify(added.result).includes(f.parent));
+  assert.equal(parseCsv(await readFile(f.file('register'), 'utf8'))[1].title, task.title);
+  await executeProjectTool('update_task', { task_id: '1.1', title: 'Updated by AI' }, context);
+  assert.equal(parseCsv(await readFile(f.file('register'), 'utf8'))[1].title, 'Updated by AI');
+  await executeProjectTool('remove_task', { task_id: '1.1' }, context);
+  assert.equal(parseCsv(await readFile(f.file('register'), 'utf8')).length, 1);
+  assert.ok(!projectToolDefinitions(true)[0].tools.some(t => t.name === 'save_project'));
   const defs = projectToolDefinitions(true); assert.throws(() => validateToolArguments('open_project', { path: 'arbitrary' }, defs), /invalid tool arguments/);
   await assert.rejects(executeProjectTool('add_task', {}, { ...context, target: 'baseline' }), /Select a real project/);
 });
@@ -184,11 +189,11 @@ test('version 2 registers carry forward existing dates in memory and preserve bo
   metadata.schemaVersion = 2; const json = JSON.stringify(metadata); await writeFile(f.file('project'), json);
   const csv = '\uFEFF"Number","Task ID","Parent ID","Task","Owner","Type","Start","Finish","Progress (%)","Depends on"\r\n"1","M-ROOT","","Original goal","Alex","milestone","2027-01-04","2027-01-10","50",""\r\n"1.1","T-001","M-ROOT","Original task","Alex","task","2027-01-04","2027-01-10","50",""\r\n';
   await writeFile(f.file('register'), csv);
-  const loaded = await f.workspace.reload(); assert.equal(loaded.dirty, true); assert.equal(loaded.project.tasks[0].reportingDate, '2027-01-10');
+  const loaded = await f.workspace.reload(); assert.equal(loaded.dirty, false); assert.equal(loaded.needsUpgrade, true); assert.equal(loaded.project.tasks[0].reportingDate, '2027-01-10');
   assert.match(loaded.migrationNote, /latest existing scheduled dates/); assert.equal(await readFile(f.file('register'), 'utf8'), csv); assert.equal(await readFile(f.file('project'), 'utf8'), json);
-  await f.workspace.save(); const backups = await readdir(path.join(f.state.folder, 'Backups'));
+  await f.workspace.setTask('update', { id: 'T-001', owner: 'Updated owner' }); const backups = await readdir(path.join(f.state.folder, 'Backups'));
   const bytes = await Promise.all(backups.map(n => readFile(path.join(f.state.folder, 'Backups', n), 'utf8')));
   assert.ok(bytes.includes(csv)); assert.ok(bytes.includes(json));
-  const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.equal(reopened.project.tasks[0].reportingDate, '2027-01-10'); assert.equal(reopened.dirty, false);
+  const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.equal(reopened.project.tasks[0].reportingDate, '2027-01-10'); assert.equal(reopened.dirty, false); assert.equal(reopened.needsUpgrade, false); assert.equal(reopened.project.tasks[1].owner, 'Updated owner');
   assert.equal(JSON.parse(await readFile(f.file('project'), 'utf8')).schemaVersion, 3);
 });

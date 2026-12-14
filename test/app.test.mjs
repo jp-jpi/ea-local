@@ -294,28 +294,49 @@ test('desktop file workflow works signed out and opens only the managed project 
   assert.equal(reopened.workspace.project.tasks.length, 2); assert.equal(reopened.workspace.project.tasks[0].reportingDate, '2027-01-05');
   assert.equal(reopened.workspace.project.tasks[1].title, 'Offline task');
   const preview = await (await h.request('/api/project?sample=workspace')).json(); assert.equal(preview.result.completion, .5);
+  const taskId = saved.workspace.project.tasks[1].id;
+  const updated = await (await h.request('/api/workspace/task', { mode: 'update', task: { id: taskId, title: 'Changed through task endpoint' } })).json();
+  assert.equal(updated.workspace.dirty, false); assert.match(await readFile(h.workspace.snapshot().files.register, 'utf8'), /Changed through task endpoint/);
+  const removed = await (await h.request('/api/workspace/remove-task', { id: taskId })).json();
+  assert.equal(removed.workspace.project.tasks.length, 1); assert.doesNotMatch(await readFile(h.workspace.snapshot().files.register, 'utf8'), /Changed through task endpoint/);
 });
 
-test('HTTP model calls change the shared draft then save the actual register', async t => {
+test('HTTP model calls autosave requested changes without a save tool', async t => {
   const call = (name, args, id) => ({ status: 'completed', output: [{ type: 'function_call', namespace: 'project', name, call_id: id, arguments: JSON.stringify(args) }] });
   const h = await harness(t, {
     projectAccess: { chooseParent: async () => h.dataDir },
     bufferedResponses: [
       call('add_task', { title: 'Model milestone', owner: 'Synthetic owner', type: 'milestone', parent_id: '', reporting_date: '2027-01-05', start: '', finish: '', progress_percent: 0, depends_on: [] }, 'milestone'),
       call('add_task', { title: 'Model task', owner: 'Synthetic owner', type: 'task', parent_id: '1', reporting_date: '', start: '2027-01-04', finish: '2027-01-05', progress_percent: 20, depends_on: [] }, 'add'),
-      call('save_project', {}, 'save'),
       call('validate_project', {}, 'validate'),
       { status: 'completed', output: [answer('Saved and checked the register.')] }
     ]
   });
   await h.request('/api/workspace/create', { name: 'Model Test', description: '', template: 'empty' });
   await h.login();
-  const response = await h.request('/api/chat', { message: 'Add a synthetic task and save the project.', model: 'model-test', sampleId: 'workspace' });
+  const response = await h.request('/api/chat', { message: 'Add a synthetic milestone and task.', model: 'model-test', sampleId: 'workspace' });
   const events = (await response.text()).trim().split('\n').map(JSON.parse);
   assert.equal(events.at(-1).type, 'done');
-  assert.equal(events.filter(e => e.type === 'workspace_update').length, 3);
+  assert.equal(events.filter(e => e.type === 'workspace_update').length, 2);
+  assert.ok(events.filter(e => e.type === 'workspace_update').every(e => e.workspace.dirty === false));
   assert.equal(events.find(e => e.type === 'tool_result').result.status, 'PASS');
   assert.match(await readFile(h.workspace.snapshot().files.register, 'utf8'), /Model task/);
   const outputs = h.config.responseCalls.at(-1).input.filter(i => i.type === 'function_call_output');
   assert.ok(outputs.every(i => !i.output.includes(h.dataDir.replaceAll('\\', '\\\\'))));
+});
+
+test('an accepted model change stays saved when its following response fails', async t => {
+  const h = await harness(t, {
+    projectAccess: { chooseParent: async () => h.dataDir },
+    bufferedResponses: [
+      { status: 'completed', output: [{ type: 'function_call', namespace: 'project', name: 'add_task', call_id: 'autosaved-goal', arguments: JSON.stringify({ title: 'Persisted before response failure', owner: 'QA', type: 'milestone', parent_id: '', reporting_date: '2027-01-05', start: '', finish: '', progress_percent: 0, depends_on: [] }) }] },
+      { status: 'incomplete', output: [] }
+    ]
+  });
+  await h.request('/api/workspace/create', { name: 'Interrupted Response', description: '', template: 'empty' }); await h.login();
+  const response = await h.request('/api/chat', { message: 'Add the milestone.', model: 'model-test', sampleId: 'workspace' });
+  const events = (await response.text()).trim().split('\n').map(JSON.parse);
+  assert.equal(events.at(-1).type, 'error'); assert.equal(h.workspace.snapshot().dirty, false);
+  assert.equal(events.filter(e => e.type === 'workspace_update').length, 1);
+  assert.match(await readFile(h.workspace.snapshot().files.register, 'utf8'), /Persisted before response failure/);
 });
