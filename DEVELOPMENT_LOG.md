@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.3** | One Projects menu; automatic persistence for all accepted changes, including model edits; no project-save step or main register dropdown. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Previous verified head 0fb6b5b. Publication of the reviewed 0.4.3 source/log follows final review under the user’s standing instruction. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.3 source/log published as [ec83100](https://github.com/jp-jpi/ea-local/commit/ec831002fac223da8628db11a02345669e0e8820). All 13 changed blob IDs and the complete 37-file tree match the reviewed local index. Remote main, immutable log readback, private visibility and local alignment verified. |
 | Desktop delivery | **0.4.3 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime matches build; Desktop/Start menu targets verified. |
 | Build | Final 0.4.3 folder build succeeds | release/build-0.4.3/win-unpacked/Executive Assistant.exe. Eleven packaged source files match exactly; runtime metadata matches. |
 | Project controls | Projects → New / Open / read-only samples | Current project return appears only while viewing samples. Refresh from disk is under Files and recovery; retry file updates appears after partial write/export failures. |
@@ -22,7 +22,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | New model write behavior has automated/mock coverage only. |
 | Existing user data | Untouched | QA used ignored synthetic projects; original committed example unchanged. |
 
-**Immediate next action:** publish and verify the 0.4.3 source/log; then use the existing Desktop shortcut. Accepted changes save automatically.
+**Immediate next action:** use the existing Desktop shortcut and Projects menu for the intended project. Version 0.4.3 is installed and its source is published; accepted changes save automatically.
 
 ## Next verification steps
 
@@ -277,3 +277,9 @@ The first test run after the behavior change passed 50/54: four tests still expe
 **Build / installation:** the final FolderOnly build is release/build-0.4.3/win-unpacked. Installed to **C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe** with the existing Desktop/Start menu shortcuts. Eleven packaged source files match exactly, runtime metadata matches and the installed app.asar hash equals the final build. Both shortcut targets were verified. The original committed example is unchanged. Runtime binaries, QA data and credentials remain excluded from source history.
 
 **Next action:** publish source/README/log to private main under the standing user authorization, verify the remote objects and local alignment. Live provider writes remain an independent check.
+
+### December 13 2026 Version 0.4.3 publication verified
+
+Published the reviewed source, tests, README and running log as [ec831002fac223da8628db11a02345669e0e8820](https://github.com/jp-jpi/ea-local/commit/ec831002fac223da8628db11a02345669e0e8820), preserving parent 0fb6b5bd6e48d6752671b294bb4d93018642c741 without force. All 13 changed blob IDs and the complete 37-file tree 8965fdeb491171375b4d97cc79c35694b73d53ad equal the reviewed staged source. GitHub main, immutable log readback and private visibility were verified. Imported the exact GitHub commit locally and aligned main/origin/main with a clean working tree. The original example CSV and its validation hash remain unchanged. Account metadata, real projects, QA data, dependencies, caches and runtime binaries are excluded.
+
+This follow-up records the verified publication; its final commit is available in Git history. No application code changed after the final 55-test run, successful menu/Done native check or final 0.4.3 build/install verification. The synthetic launcher exited normally. The installed executable and existing shortcuts are ready; no GitHub binary release was created. Live provider writes remain an independent verification item.
