@@ -104,6 +104,7 @@ test('loopback app serves real UI and synthetic preview without sign-in', async 
   const h = await harness(t); const response = await h.request('/');
   assert.equal(response.status, 200); assert.match(await response.text(), /Continue with ChatGPT/);
   assert.match(response.headers.get('content-security-policy'), /script-src 'self'/);
+  const navigation = await h.request('/finding-navigation.mjs'); assert.equal(navigation.status, 200); assert.match(await navigation.text(), /export function findingTarget/);
   const preview = await (await h.request('/api/project?sample=dependency-error')).json();
   assert.equal(preview.result.errors, 2); assert.equal(preview.source, 'local_preview');
   assert.equal((await h.request('/api/models')).status, 401);

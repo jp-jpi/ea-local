@@ -10,27 +10,25 @@ This local application log is separate from the EA governance Development Log an
 
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.1** | One Add Item form, no Number input, one fixed milestone reporting date, child date limits. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.1 source and log published as [2f9fec2](https://github.com/jp-jpi/ea-local/commit/2f9fec262f71448ba3293d38e12e567b6b61319a). All 14 changed blob IDs and the complete tree matched the reviewed local index. Remote main, log readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.1 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker identifies 0.4.1; Desktop/Start menu shortcuts point to that executable. User confirmed closing 0.4.0 before replacement. |
-| Build | 0.4.1 folder build succeeds | release/build-0.4.1/win-unpacked/Executive Assistant.exe. Ten packaged source files match exactly; runtime metadata matches; installed app.asar hash equals build. |
-| Project files | Schema 3 CSV with Reporting date | Milestones store one date; tasks/subtasks retain Start and Finish. Old registers migrate in memory, with original CSV/metadata backups on upgrade save. |
-| Validation | Reporting date is the task/subtask upper date limit | Inclusive boundary; weekends allowed. Moving work or bringing a reporting date forward cannot introduce later child dates. UI, API and model tools share validation. |
-| Automated verification | **47/47 tests pass on December 13** | Full node --test including persistence/reopening, exact deadline and weekend boundaries, rejected task/subtask dates, deadline edits/moves, schema 2 migration/backups and HTTP workflows. Syntax and 180 literal interface references pass. |
-| Native verification | Full form check remains open | Isolated source harness launched with synthetic data; activation failed with foreground process-ID error. Window was subsequently closed. No successful native task-entry/save/reopen result is claimed. Prior 0.4.0 sample launch/Gantt remains historical. |
-| Live provider verification | Last confirmed in **0.2.1** | Sign-in, model discovery and read-only sample response were user-confirmed. New write tools have automated/mock coverage only. |
-| Existing user data | No real project upgraded or changed during this work | Synthetic example CSV remains unchanged; project conversion occurs only when the user saves. |
+| Application source | Version **0.4.2** | Clickable validation findings, corresponding editors and field/row highlights. Prior hierarchy/reporting-date behavior retained. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Prior verified head ba45e45. The user’s publication instruction remains in effect; reviewed 0.4.2 source/log publication is next. |
+| Desktop delivery | **0.4.2 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime equals the build; Desktop/Start menu shortcuts verified. |
+| Build | 0.4.2 folder build succeeds | release/build-0.4.2/win-unpacked/Executive Assistant.exe. Eleven packaged source files match exactly; runtime metadata matches. |
+| Project files | Schema 3 retained | No format migration added for navigation. No real project changed. |
+| Validation navigation | Error/warning buttons switch to the register and target editable source fields | Missing milestone dates lead to the milestone; calculated summary dates lead to leaf work; empty containers open Add Item at the correct parent; samples navigate read-only rows. ID repair uses CSV guidance. |
+| Automated verification | **54/54 tests pass on December 13** | Seven new destination tests and HTTP module serving coverage; all existing validation, file and provider-mock tests pass. Syntax and 199 literal UI references pass. |
+| Native verification | Warning and error navigation plus save/reload passed in an isolated source harness | Owner warning opened task 1.4 and highlighted Owner. QA Reviewer saved to CSV; warning cleared. Dependency error opened task 1.5 with highlighted controls. Reload files preserved the correction. Synthetic data; chooser stubbed. Other destinations have automated coverage only. |
+| Live provider verification | Last confirmed in **0.2.1** | Historical read-only response confirmed by user. Live model write tools remain unverified. |
+| Existing user data | Untouched | QA used ignored synthetic projects; original committed example unchanged. |
 
-**Immediate next action:** verify the Add Item form natively when desktop automation can reliably target the window. The 0.4.1 source and installed application are complete; this follow-up records verified GitHub publication.
+**Immediate next action:** publish and verify the reviewed 0.4.2 source/log, then use the existing Desktop shortcut to review findings in a real project.
 
 ## Next verification steps
 
-1. Launch the existing **Executive Assistant** Desktop shortcut. Confirm **0.4.1** in the header. The installed path has not changed. No AI connection is needed.
-2. In a separate test project, open Task register and confirm there is one **Add Item** button. Select Milestone; confirm no Number field or parent selector appears and only Reporting date is requested.
-3. Save a milestone with a reporting date. Add a task through the same button, select its milestone, and confirm both date pickers are capped at that reporting date.
-4. Save work exactly on that date. Attempt later task/subtask dates and bringing the milestone date before existing child work; confirm rejection, field feedback, and no saved changes.
-5. Reopen the test project and its CSV/Gantt. Confirm the milestone reporting date stays fixed, the register has one milestone date, and the Gantt shows the reporting marker.
-6. Separately verify live ChatGPT edits and an explicitly requested save. Provider mocks do not establish live account results.
+1. Launch the existing Executive Assistant shortcut and confirm **0.4.2**. Open the intended project and run local check.
+2. Select a finding, confirm the corresponding editor and highlighted field, then use Save item after correcting it. Verify the refreshed finding list. This flow passed with an owner warning in the synthetic native check.
+3. Exercise remaining routes natively when needed: missing milestone reporting dates, empty project/milestone creation, summary-date source selection, sample read-only navigation, keyboard activation and CSV-only ID repair. Automated destination tests cover these cases; individual native checks have not been claimed.
+4. Separately verify live ChatGPT edits and an explicitly requested save. Provider mocks do not establish live account results.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -228,3 +226,24 @@ The first full run passed 46/47: the external-conflict test used task dates late
 Published source, tests, README and running log to the existing private main branch as [2f9fec262f71448ba3293d38e12e567b6b61319a](https://github.com/jp-jpi/ea-local/commit/2f9fec262f71448ba3293d38e12e567b6b61319a), preserving parent a997587365a9d5ddd66717ebadc5abc3fc95bf32 without force. All 14 changed uploaded blob IDs and complete 35-file tree df7204d945704143aad6cbba79e37759d3fe0e91 matched the reviewed staged source. GitHub main and immutable development-log readback were verified; visibility remains private. Imported the exact GitHub commit object locally and aligned main/origin/main with a clean working tree. Secrets, registration data, user projects, isolated QA data, dependencies, caches and desktop runtimes remain excluded; the original example and its CSV validation hash are unchanged.
 
 This documentation follow-up records that completed publication. Version 0.4.1 remains installed at the same Apps path with the existing shortcuts. No application code changed after the passing 47-test run or successful build/install verification. Full native form/save/reopen and live provider writes remain open verification items. The final documentation commit is recorded in Git history.
+
+### December 13 2026 Interactive validation findings in 0.4.2
+
+**Request:** make errors and warnings clickable so they lead to the corresponding page/editor with problems highlighted for correction.
+
+**Changes:**
+
+- Added lib/finding-navigation.mjs, shared with the renderer through a served module, to map findings to editable source fields and handle calculated summaries, missing milestone dates, empty containers, record IDs and stale targets.
+- Validation findings are semantic buttons with accessible labels and keyboard activation. Clicking switches to Task register, marks the related row/cell and opens the correct item editor. The message appears in the editor; the affected control receives error/warning styling, inline guidance and focus. Navigation does not set custom validity: an optional owner warning does not become a required field.
+- Missing milestone dates open that milestone’s Reporting date. Summary-date findings resolve to child work supplying the calculated value. Empty projects and milestones open Add Item with the correct level and parent. Read-only samples navigate to the relevant row without enabling edits. Record-ID repair highlights matching rows, explains the CSV repair path, and offers Open saved CSV / Reload files / Back to validation findings. Unmatched findings focus file controls instead of opening an unrelated item.
+- Existing Save item behavior refreshes validation after saving. Fixed-field errors and other form checks retain their existing behavior. No project-file format, authentication or provider integration was changed.
+
+**Automated verification:** **54/54 tests pass**. Seven new meaningful destination tests use actual validation results and cover dependency errors, optional-owner warnings, missing milestone dates, empty project/milestone actions, late summary children, calculated successor starts, duplicate/missing IDs and stale records. The HTTP test also verifies serving the navigation module. JavaScript syntax and all 199 literal UI references pass checks.
+
+**Native verification:** an isolated Electron source harness used the actual renderer/server/workspace and a synthetic defective project; its file chooser was stubbed. Clicking the owner warning opened **Edit task 1.4**, highlighted Owner and showed the warning. Entered **QA Reviewer**, clicked Save item, observed **2 errors / 0 warnings**, and read the actual synthetic CSV to confirm the owner was written. Clicking the missing-predecessor error opened **Edit task 1.5** with the dependency picker and selections highlighted in red. Canceled without modifying dependencies. Used Reload files; the owner remained QA Reviewer and the warning stayed cleared. No sign-in or real project was used.
+
+Early short-lived launcher attempts did not expose a stable window; keeping the launcher alive with Start-Process -Wait allowed the check to proceed. An indexed Reload click used stale bounds after scrolling; fresh screenshot coordinates completed that action. The completed harness session exited normally. Other finding destinations have automated coverage rather than individual native checks.
+
+**Build / installation:** built release/build-0.4.2/win-unpacked with FolderOnly and installed at **C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe**. Eleven packaged application source files exactly match current source; packaged name/version/main/type match; installed app.asar equals the build. Desktop and Start menu shortcut targets verified. No runtime binaries, credentials or QA data are included in source control.
+
+**Next action:** publish the reviewed source, README and this log to the existing private main branch under the user’s standing instruction; verify remote contents and local alignment. Live provider writes remain an independent unverified check.
