@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 14 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.8** | Milestone-first Add Item hierarchy builder with optional repeated task/subtask sections; focused register shortcuts. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.8 publication pending; prior history preserved. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.8 source/log published as [cc67253](https://github.com/jp-jpi/ea-local/commit/cc67253279f6ac8016c4a87e8c0cda52a4b6718a). All twelve changed blob IDs and the complete 43-file tree match the reviewed index. Remote main, immutable builder/log readback, private visibility and local alignment verified. |
 | Desktop delivery | **0.4.8 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, archive/build equality and both shortcut targets verified. |
 | Build | 0.4.8 folder build succeeds | release/build-0.4.8/win-unpacked/Executive Assistant.exe. Fifteen packaged runtime files and runtime metadata match. |
 | Add Item | Select existing milestone or add new milestone first | Repeated + Add task and per-task + Add subtask. Children optional. Existing milestone selection with no additions closes without rewriting it. |
@@ -23,7 +23,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed. |
 | Existing user data | Real projects untouched | QA synthetic data stayed in ignored local folders. Committed example unchanged. |
 
-**Immediate next action:** finish GitHub publication, then open the existing Desktop shortcut and use Add Item for grouped additions or register shortcuts for one child item.
+**Immediate next action:** open the existing Desktop shortcut and use Add Item for grouped additions or register shortcuts for one child item. Version 0.4.8 is installed and published.
 
 ## Next verification steps
 
@@ -387,3 +387,10 @@ Source, tests, README and running log were published to private jp-jpi/ea-local 
 **Native verification:** actual 0.4.8 packaged executable, isolated profile and synthetic baseline. A new milestone without children saved successfully. Under an existing milestone, one task with a nested subtask saved together; CSV readback confirmed nine total records, the correct parent ID and 12/14/2026 calculated dates. Repeated + Add task created two independent sections; submitting incomplete sections produced Please fill out this field and left CSV at nine records. Quick Add task/Add subtask showed the proper parent and only their fields, without level/parent selectors; normal Edit restored both selectors. Test windows were closed. Minor final presentation adjustments align leaf date fields and label an existing-milestone-only acceptance Done; the final tests/build passed after those adjustments. No real project or live provider run was used.
 
 **Build and delivery:** 0.4.8 folder packaging succeeded. Fifteen packaged runtime files and metadata match the source. Installation completed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe; ready marker, installed app.asar/build equality and both shortcut targets were verified. Committed example bytes remain unchanged. Source publication is pending; binary releases remain deferred.
+
+
+### December 14 2026 Verified GitHub delivery of 0.4.8
+
+The reviewed hierarchy builder, focused shortcuts, grouped persistence, tests, README and running log were published to private jp-jpi/ea-local main as cc67253279f6ac8016c4a87e8c0cda52a4b6718a. All twelve changed blob IDs and the full 43-file tree match the reviewed local index, tree c2f874bea8886ced72d6b8baed7d7fdeebc2c050. Remote main, immutable builder/development-log readback and local branch alignment were verified, with prior history retained. This documentation follow-up records completed delivery.
+
+**Result:** 0.4.8 is installed at the stable executable path with verified shortcuts and runtime equality; all 74 tests pass. Packaged-app checks confirmed optional milestone-only creation, grouped task/subtask creation with CSV readback, repeatable task sections, incomplete-section rejection, focused register shortcuts and full single-item Edit. Real project files remain untouched. No live provider run or binary release upload is claimed.
