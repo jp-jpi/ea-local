@@ -3,11 +3,13 @@ import { hierarchyProject, dependencyChoices, scopeChoices, descendantIds, miles
 import { formatDate, formatTimestamp } from '/date-format.mjs';
 import { taskChangeErrors } from '/project.mjs';
 import { EDITOR_FIELDS, findingTarget } from '/finding-navigation.mjs';
+import { createItemBuilder } from '/item-builder.js';
 const $ = id => document.getElementById(id);
 let session, workspace, selectedProject, busy = false, controller, currentTab = 'timeline', hasModels = false, editingTask = null, editorRevision;
 let selectedDependencies = new Set();
 let selectedSource = 'baseline', saving = false;
 let savedProjects = { projects: [], warning: null, restoreError: null };
+let quickLevel = null, quickParent = null;
 const fieldIds = EDITOR_FIELDS;
 function applyAIVisibility(visible) {
   if (typeof visible !== 'boolean') return;
@@ -196,7 +198,7 @@ async function preview() {
 }
 async function workspaceAction(action, body = {}, { clearChat = false, message } = {}) {
   if (busy) return;
-  saving = ['save-task', 'task', 'remove-task', 'save'].includes(action);
+  saving = ['save-task', 'add-items', 'task', 'remove-task', 'save'].includes(action);
   setBusy(true);
   try {
     const result = await post(`/api/workspace/${action}`, { expectedRevision: workspace?.revision, ...body });
@@ -292,7 +294,7 @@ function refreshTaskContext(parentId = $('taskParent').value) {
   const parents = workspace.project.tasks.filter(t => t.type === parentType && t.id !== editingTask);
   $('taskParent').replaceChildren(new Option(`Select a ${parentType}…`, ''), ...parents.map(t => new Option(`${t.number} ${t.title}`, t.id)));
   $('taskParent').value = parents.some(t => t.id === parentId) ? parentId : parents.length === 1 ? parents[0].id : '';
-  $('taskParentField').classList.toggle('hidden', type === 'milestone'); $('taskParent').disabled = type === 'milestone'; $('taskParent').required = type !== 'milestone';
+  $('taskParentField').classList.toggle('hidden', Boolean(quickLevel) || type === 'milestone'); $('taskParent').disabled = Boolean(quickLevel) || type === 'milestone'; $('taskParent').required = !quickLevel && type !== 'milestone';
   $('taskParentLabel').textContent = `Within ${parentType}`;
   const item = editorProject().tasks.find(t => t.id === taskCandidate().id), summary = Boolean(item?.isSummary);
   $('taskReportingDateField').classList.toggle('hidden', type !== 'milestone');
@@ -313,9 +315,12 @@ function refreshTaskContext(parentId = $('taskParent').value) {
 function openTaskEditor(task = null, { level, parentId } = {}) {
   if (busy || !isWorkspace()) return;
   editingTask = task?.id || null; editorRevision = workspace.revision;
+  quickLevel = !task && level ? level : null; quickParent = quickLevel ? workspace.project.tasks.find(item => item.id === parentId) : null;
   $('taskForm').reset(); clearTaskErrors(); selectedDependencies = new Set(task?.dependsOn || []);
   $('taskFindingContext').classList.add('hidden'); $('taskFindingContext').textContent = '';
-  $('taskDialogTitle').textContent = task ? `Edit ${task.type} ${task.number}` : 'Add Item';
+  $('taskDialogTitle').textContent = task ? `Edit ${task.type} ${task.number}` : quickLevel ? `Add ${quickLevel}` : 'Add Item';
+  $('taskType').closest('label').classList.toggle('hidden', Boolean(quickLevel)); $('taskType').disabled = Boolean(quickLevel);
+  $('taskPlacement').classList.toggle('hidden', !quickParent); $('taskPlacement').textContent = quickParent ? `Within ${quickParent.type} ${quickParent.number}: ${quickParent.title}` : '';
   $('taskTitle').value = task?.title || ''; $('taskOwner').value = task?.owner || '';
   $('taskType').value = task?.type || level || (workspace.project.tasks.some(t => t.type === 'milestone') ? 'task' : 'milestone'); $('taskReportingDate').value = task?.reportingDate || ''; $('taskStart').value = task?.type === 'milestone' ? '' : task?.start || ''; $('taskFinish').value = task?.type === 'milestone' ? '' : task?.finish || '';
   $('taskSaveHelp').textContent = 'Valid changes save automatically when you finish this item.';
@@ -409,7 +414,8 @@ async function chooseProjectSource(source) {
 }
 for (const button of document.querySelectorAll('[data-source]')) button.addEventListener('click', () => chooseProjectSource(button.dataset.source));
 for (const [id, key] of [['showFolder', 'folder'], ['openRegister', 'register'], ['openGantt', 'gantt']]) $(id).addEventListener('click', () => workspaceAction('file', { key }).catch(error => notice(error.message)));
-$('addItem').addEventListener('click', () => openTaskEditor());
+const itemBuilder = createItemBuilder({ getWorkspace: () => workspace, save: (items, revision) => workspaceAction('add-items', { items, expectedRevision: revision }, { message: 'Items added and saved automatically.' }), onSaved: changed => { selectTab('register'); if (!changed) notice('Milestone selected. No new items were added.', 'success'); } });
+$('addItem').addEventListener('click', () => { if (!busy && isWorkspace()) itemBuilder.open(); });
 $('findingOpenCsv').addEventListener('click', () => workspaceAction('file', { key: 'register' }).catch(error => notice(error.message)));
 $('findingReload').addEventListener('click', () => $('refreshProject').click());
 $('findingBack').addEventListener('click', () => revealControl($('findingsHeading')));

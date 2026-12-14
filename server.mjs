@@ -55,7 +55,7 @@ export async function createApplication({ provider = new OpenAIProvider(), dataD
     return saving;
   }
   const files = new Map();
-  for (const [url, file, type] of [['/', 'index.html', 'text/html'], ['/app.js', 'app.js', 'text/javascript'], ['/styles.css', 'styles.css', 'text/css']])
+  for (const [url, file, type] of [['/', 'index.html', 'text/html'], ['/app.js', 'app.js', 'text/javascript'], ['/item-builder.js', 'item-builder.js', 'text/javascript'], ['/styles.css', 'styles.css', 'text/css']])
     files.set(url, { body: await readFile(path.join(ROOT, 'public', file)), type });
   for (const file of ['gantt.mjs', 'hierarchy.mjs', 'project.mjs', 'finding-navigation.mjs', 'date-format.mjs']) files.set(`/${file}`, { body: await readFile(path.join(ROOT, 'lib', file)), type: 'text/javascript' });
   const availableTools = projectToolDefinitions(Boolean(projectAccess));
@@ -91,7 +91,7 @@ export async function createApplication({ provider = new OpenAIProvider(), dataD
     try {
       if (req.headers.host !== new URL(origin).host) throw new AppError('Use the exact 127.0.0.1 address printed by the server.', 403, 'host_invalid');
       const url = new URL(req.url, origin);
-      if (req.method === 'GET' && url.pathname === '/health') return json(res, 200, { status: 'ok', app: 'Executive Assistant', version: '0.4.7' });
+      if (req.method === 'GET' && url.pathname === '/health') return json(res, 200, { status: 'ok', app: 'Executive Assistant', version: '0.4.8' });
       if (req.method === 'GET' && files.has(url.pathname)) {
         const file = files.get(url.pathname);
         res.writeHead(200, { 'content-type': `${file.type}; charset=utf-8` }); return res.end(file.body);
@@ -192,6 +192,7 @@ export async function createApplication({ provider = new OpenAIProvider(), dataD
           session.history = []; session.transcript = []; session.sampleId = 'workspace';
         } else if (url.pathname.endsWith('/task')) state = await workspace.setTask(body.mode, body.task, body.expectedRevision);
         else if (url.pathname.endsWith('/save-task')) state = await workspace.saveTask(body.mode, body.task, body.expectedRevision);
+        else if (url.pathname.endsWith('/add-items')) state = await workspace.addItems(body.items, body.expectedRevision);
         else if (url.pathname.endsWith('/remove-task')) state = await workspace.removeTask(body.id, body.expectedRevision, body.persist === true);
         else if (url.pathname.endsWith('/save')) state = await workspace.save(body.expectedRevision);
         else if (url.pathname.endsWith('/reload')) {

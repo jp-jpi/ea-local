@@ -10,25 +10,28 @@ This local application log is separate from the EA governance Development Log an
 
 | Area | State as of December 14 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.7** | A dependent item may start on or after its predecessor finish date, including the same day. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.7 source/log published as [aac4a64](https://github.com/jp-jpi/ea-local/commit/aac4a64d49fb7efa446a44b16ea8a8092417ac28). All nine changed blobs and the complete 42-file tree match the reviewed index. Remote main, validator/log readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.7 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, archive/build equality and both shortcut targets verified. |
-| Build | 0.4.7 folder build succeeds | release/build-0.4.7/win-unpacked/Executive Assistant.exe. Fourteen packaged source files and runtime metadata match. |
-| Dependency rule | Successor start >= predecessor finish | Shared item/project validation and AI guidance agree. Earlier starts remain errors; hierarchy and dependency-cycle checks retain their existing behavior. |
-| Existing workflow | 0.4.6 progress, Complete, child creation, row shades and American dates retained | No project schema or storage-date change. Saved project list, startup restoration, autosave and AI visibility retained. |
-| Automated verification | **68/68 tests pass on December 14** | Same-day/later acceptance, earlier rejection, milestone boundary, task/subtask save and reopen, plus the existing suite. Syntax/diff checks pass. |
-| Native verification | Prior 0.4.6 register interface checks remain historical | This bounded validation change has shared-validator and persistence coverage; no new native dependency-entry run claimed. The open installed window was closed using prior user authorization. |
+| Application source | Version **0.4.8** | Milestone-first Add Item hierarchy builder with optional repeated task/subtask sections; focused register shortcuts. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.8 publication pending; prior history preserved. |
+| Desktop delivery | **0.4.8 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, archive/build equality and both shortcut targets verified. |
+| Build | 0.4.8 folder build succeeds | release/build-0.4.8/win-unpacked/Executive Assistant.exe. Fifteen packaged runtime files and runtime metadata match. |
+| Add Item | Select existing milestone or add new milestone first | Repeated + Add task and per-task + Add subtask. Children optional. Existing milestone selection with no additions closes without rewriting it. |
+| Acceptance and saving | Validate the entire group, then persist once | Incomplete/invalid sections remain in the form. No partial group is saved. Existing conflict detection, backups and export-error reporting retained. |
+| Register shortcuts | Add task/Add subtask show focused fields and fixed parent | Level and parent selectors hidden in quick creation. Edit retains full single-item controls. |
+| Existing workflow | Progress/Complete, three row tones, American dates and inclusive dependencies retained | New work starts at 0%; summary dates/progress calculate from child work. No file-format migration. |
+| Automated verification | **74/74 tests pass on December 14** | New nested/atomic addition and signed-out HTTP tests. Syntax and all 228 literal UI references pass. |
+| Native verification | Actual packaged 0.4.8 with isolated synthetic data | Milestone-only saved; task/subtask saved together under existing milestone with CSV readback. Repeated task sections, required-field rejection, quick forms and full Edit verified. |
 | Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed. |
-| Existing user data | No project records edited by this change | QA used synthetic temporary projects. Committed example unchanged. |
+| Existing user data | Real projects untouched | QA synthetic data stayed in ignored local folders. Committed example unchanged. |
 
-**Immediate next action:** launch the existing Desktop shortcut. Version 0.4.7 is installed and published; a dependent item may now start on its predecessor finish date.
+**Immediate next action:** finish GitHub publication, then open the existing Desktop shortcut and use Add Item for grouped additions or register shortcuts for one child item.
 
 ## Next verification steps
 
-1. Launch the existing Executive Assistant shortcut and confirm **0.4.7**.
-2. A selected predecessor finishing on 12/08/2026 permits a successor starting 12/08/2026 or later; 12/07/2026 remains invalid.
-3. Accepted changes save automatically. Existing milestone reporting-date limits still apply.
-4. Live provider writes remain a separate unverified check when needed.
+1. Launch the existing shortcut and confirm **0.4.8**.
+2. Choose Task register → Add Item. Select an existing milestone or add a new milestone. Add task/subtask sections as needed; both are optional.
+3. Add items validates and saves the complete group automatically. Cancel abandons unaccepted sections; errors leave them available to correct.
+4. Use Add task beside a milestone or Add subtask beside a task for a focused quick form with fixed parent context. Edit retains single-item controls.
+5. Local controls require no sign-in. Live provider writes remain a separate unverified check when needed.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -369,3 +372,18 @@ Version 0.4.6 source, tests, README and running log were published to private jp
 ### December 14 2026 Verified publication of 0.4.7
 
 Source, tests, README and running log were published to private jp-jpi/ea-local main as aac4a64d49fb7efa446a44b16ea8a8092417ac28. All nine changed blob IDs and the full 42-file tree match the reviewed index, tree fe317a5fca210c39bc325f7f1de1b626136fa606. Remote main, immutable validator/development-log readback and local branch alignment were verified with prior history preserved. Version 0.4.7 is installed at the stable executable path with verified runtime and shortcuts. All 68 tests pass; same-day dependencies save/reopen and earlier starts remain rejected. No new native dependency-entry check, live provider run or binary upload is claimed. This documentation follow-up records completed delivery.
+
+
+### December 14 2026 Milestone-first Add Item builder and focused shortcuts in 0.4.8
+
+**Request:** make Add Item a holistic hierarchy menu, with existing/new milestone selection first, repeated + Add task sections and repeated + Add subtask sections within tasks. Children must be optional. Register child-add buttons are quick access and show only the relevant fields beneath their respective parent.
+
+**Implementation:** new public/item-builder.js drives a dedicated dialog with milestone selection, a new-milestone section when selected, and optional nested task/subtask cards. Existing milestone details are read-only in this creation flow. Each plus control appends another independent section; unaccepted sections can be removed or canceled. Tasks containing subtasks calculate their dates/progress; leaf work requires dates within the milestone limit. Dependencies retain selectable scope/predecessor controls, including other new sections. New work starts at 0%, and progress stays in the register. Quick task/subtask forms lock and hide level/parent selectors, show parent context and only relevant fields. Edit restores full single-item controls.
+
+**Persistence:** the Add Item acceptance sends new rows to /api/workspace/add-items. The workspace normalizes into an isolated candidate, validates the complete group and effects on existing records, then makes one existing guarded persistence call. A failed section causes no partial register mutation, revision change or backup. Stable IDs retain new parent/dependency links. Empty server batches, duplicates, invalid parents, cycles, stale views and external edits are rejected. Existing milestone selection with no new sections is a UI-only Done action, not a file write. Existing exports, backups, partial-export reporting and 500-item limits remain in force. No new AI tool or schema migration is introduced.
+
+**Automated verification:** 74/74 tests pass. Six added tests cover milestone-only/optional children, nested hierarchy accepted in one write and reopened, existing records preserved, invalid sections leaving CSV/revision/backups untouched, duplicate/cycle/stale/external-edit rejection, effects on existing summary dependencies and signed-out HTTP field errors/success. Syntax and all 228 literal UI references pass.
+
+**Native verification:** actual 0.4.8 packaged executable, isolated profile and synthetic baseline. A new milestone without children saved successfully. Under an existing milestone, one task with a nested subtask saved together; CSV readback confirmed nine total records, the correct parent ID and 12/14/2026 calculated dates. Repeated + Add task created two independent sections; submitting incomplete sections produced Please fill out this field and left CSV at nine records. Quick Add task/Add subtask showed the proper parent and only their fields, without level/parent selectors; normal Edit restored both selectors. Test windows were closed. Minor final presentation adjustments align leaf date fields and label an existing-milestone-only acceptance Done; the final tests/build passed after those adjustments. No real project or live provider run was used.
+
+**Build and delivery:** 0.4.8 folder packaging succeeded. Fifteen packaged runtime files and metadata match the source. Installation completed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe; ready marker, installed app.asar/build equality and both shortcut targets were verified. Committed example bytes remain unchanged. Source publication is pending; binary releases remain deferred.

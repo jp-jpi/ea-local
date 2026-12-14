@@ -379,3 +379,15 @@ test('startup exposes an unavailable last project without silently opening anoth
     assert.equal(session.projects.projects.length, 2); assert.equal(session.projects.projects.find(p => p.name === 'Missing Project').available, false);
   } finally { restarted.server.closeAllConnections(); await new Promise(resolve => restarted.server.close(resolve)); }
 });
+
+
+test('signed-out Add Item API validates and saves a nested hierarchy as one operation', async t => {
+  const h = await harness(t, { projectAccess: { chooseParent: async () => h.dataDir } });
+  const created = await (await h.request('/api/workspace/create', { name: 'Builder API', description: '', template: 'empty' })).json();
+  const items = [{ id: 'M-BATCH', title: 'Builder milestone', owner: '', type: 'milestone', parentId: null, reportingDate: '2027-01-31', start: '', finish: '', progress: 0, dependsOn: [] }, { id: 'T-BATCH', title: 'Builder task', owner: '', type: 'task', parentId: 'M-BATCH', start: '', finish: '', progress: 0, dependsOn: [] }, { id: 'S-BATCH', title: '', owner: '', type: 'subtask', parentId: 'T-BATCH', start: '2027-01-04', finish: '2027-01-05', progress: 0, dependsOn: [] }];
+  const rejected = await h.request('/api/workspace/add-items', { items, expectedRevision: created.workspace.revision }); assert.equal(rejected.status, 422); assert.ok((await rejected.json()).fields['S-BATCH'].title); assert.equal(h.workspace.snapshot().project.tasks.length, 0);
+  items[2].title = 'Builder subtask';
+  const response = await h.request('/api/workspace/add-items', { items, expectedRevision: created.workspace.revision }); assert.equal(response.status, 200); const saved = (await response.json()).workspace;
+  assert.equal(saved.project.tasks.length, 3); assert.equal(saved.project.tasks[2].number, '1.1.1'); assert.equal(saved.dirty, false); assert.match(await readFile(saved.files.register, 'utf8'), /Builder subtask/);
+  assert.equal((await h.request('/api/workspace/add-items', { items: [], expectedRevision: saved.revision })).status, 400);
+});

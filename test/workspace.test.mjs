@@ -228,3 +228,52 @@ test('same-day dependencies save and reopen for tasks and subtasks while earlier
   await f.workspace.saveTask('update', { id: 'S-NEXT', start: '2027-01-06' });
   assert.equal(parseCsv(await readFile(f.file('register'), 'utf8')).find(t => t.id === 'S-NEXT').start, '2027-01-06');
 });
+
+
+test('Add Item can save a milestone alone or a complete hierarchy with one validated write', async t => {
+  const f = await fixture(t);
+  await f.workspace.addItems([milestone], f.workspace.revision);
+  assert.equal(f.workspace.snapshot().project.tasks.length, 1);
+  const revision = f.workspace.revision, backups = (await readdir(path.join(f.state.folder, 'Backups'))).length;
+  const parent = { ...task, start: '', finish: '' }, first = { ...task, id: 'S-A', type: 'subtask', parentId: task.id }, second = { ...first, id: 'S-B', title: 'Second subtask', start: '2027-01-05', finish: '2027-01-06', dependsOn: ['S-A'] };
+  const saved = await f.workspace.addItems([parent, first, second], revision);
+  assert.equal(saved.revision, revision + 1); assert.equal(saved.project.tasks.length, 4); assert.equal(saved.project.tasks[1].start, '2027-01-04'); assert.equal(saved.project.tasks[1].finish, '2027-01-06');
+  assert.equal((await readdir(path.join(f.state.folder, 'Backups'))).length, backups + 1);
+  const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.deepEqual(reopened.project.tasks.map(t => t.number), ['1', '1.1', '1.1.1', '1.1.2']); assert.equal(reopened.result.errors, 0);
+});
+
+test('Add Item creates new milestone, optional task and nested subtask together and preserves existing records', async t => {
+  const f = await fixture(t); await f.workspace.saveTask('create', milestone); await f.workspace.saveTask('create', task);
+  const goal = { ...milestone, id: 'M-NEW', title: 'New goal' }, parent = { ...task, id: 'T-NEW', parentId: goal.id, start: '', finish: '', progress: 0 }, child = { ...task, id: 'S-NEW', type: 'subtask', parentId: parent.id, progress: 0 };
+  await f.workspace.addItems([goal, parent, child], f.workspace.revision);
+  const rows = parseCsv(await readFile(f.file('register'), 'utf8')); assert.deepEqual(rows.find(t => t.id === task.id), task); assert.equal(rows.length, 5); assert.equal(rows.find(t => t.id === child.id).parentId, parent.id);
+  await f.workspace.addItems([{ ...task, id: 'T-ONLY', progress: 0 }], f.workspace.revision); assert.equal(f.workspace.snapshot().project.tasks.length, 6);
+});
+
+test('invalid Add Item sections reject every addition and leave CSV, revision and backups untouched', async t => {
+  const f = await fixture(t), bytes = await readFile(f.file('register')), revision = f.workspace.revision;
+  const invalid = { ...task, title: '', finish: '2027-02-01' };
+  await assert.rejects(f.workspace.addItems([milestone, invalid], revision), e => Boolean(e.fields[task.id].title && e.fields[task.id].finish));
+  assert.deepEqual(await readFile(f.file('register')), bytes); assert.equal(f.workspace.revision, revision); assert.equal(f.workspace.snapshot().project.tasks.length, 0); assert.ok(!(await readdir(f.state.folder)).includes('Backups'));
+  await assert.rejects(f.workspace.addItems([milestone, { ...task, parentId: 'M-MISSING' }], revision), e => Boolean(e.fields[task.id].parentId));
+  assert.deepEqual(await readFile(f.file('register')), bytes);
+});
+
+test('batch additions reject duplicate IDs, dependency cycles and stale or externally changed projects', async t => {
+  const f = await fixture(t), revision = f.workspace.revision;
+  await assert.rejects(f.workspace.addItems([milestone, milestone], revision));
+  const a = { ...task, dependsOn: ['T-B'] }, b = { ...task, id: 'T-B', dependsOn: [task.id] };
+  await assert.rejects(f.workspace.addItems([milestone, a, b], revision), e => Boolean(e.fields)); assert.equal(f.workspace.revision, revision);
+  await f.workspace.addItems([milestone], revision);
+  await assert.rejects(f.workspace.addItems([task], revision), /out of date/);
+  const changed = (await readFile(f.file('register'), 'utf8')).replace(milestone.title, 'Changed outside the app'); await writeFile(f.file('register'), changed);
+  await assert.rejects(f.workspace.addItems([task], f.workspace.revision), e => e.status === 409);
+  assert.equal(await readFile(f.file('register'), 'utf8'), changed); assert.equal(f.workspace.snapshot().project.tasks.length, 1);
+});
+
+test('adding child work cannot introduce a dependency error in an existing summary', async t => {
+  const f = await fixture(t); await f.workspace.addItems([milestone, task, { ...task, id: 'T-NEXT', start: '2027-01-05', finish: '2027-01-06', dependsOn: [task.id] }]);
+  const before = await readFile(f.file('register'));
+  await assert.rejects(f.workspace.addItems([{ ...task, id: 'S-EARLY', type: 'subtask', parentId: 'T-NEXT', dependsOn: [] }]), e => Boolean(e.fields['S-EARLY'].dependsOn));
+  assert.deepEqual(await readFile(f.file('register')), before);
+});
