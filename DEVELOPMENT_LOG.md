@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.4** | Native AI menu with a Show AI features checkbox and remembered visibility preference. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Previous verified head 10491c3. Reviewed 0.4.4 source/log publication is next under the standing user instruction. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.4 source/log published as [508b1e7](https://github.com/jp-jpi/ea-local/commit/508b1e799d78f9ff29887b7004cf9da9425c42a1). All nine changed blob IDs and the complete 38-file tree match the reviewed local index. Remote main, immutable log readback, private visibility and local alignment verified. |
 | Desktop delivery | **0.4.4 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime matches build; Desktop/Start menu shortcut targets verified. |
 | Build | 0.4.4 folder build succeeds | release/build-0.4.4/win-unpacked/Executive Assistant.exe. Twelve packaged source files match exactly; runtime metadata matches. |
 | AI visibility | AI → Show AI features | Unchecked hides chat, connection/model controls, usage link and AI source badge; workspace uses the available width. Showing restores current in-memory chat/connection. |
@@ -22,7 +22,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | Independent from visibility changes; new write behavior has mock/HTTP coverage. |
 | Existing user data | Untouched | Only installation files changed; QA preference is in the ignored test profile. Committed example unchanged. |
 
-**Immediate next action:** publish and verify the reviewed 0.4.4 source/log. Then use the existing Desktop shortcut and AI menu to choose the preferred layout.
+**Immediate next action:** use the existing Desktop shortcut and AI → Show AI features to choose the preferred layout. Version 0.4.4 is installed and its source is published.
 
 ## Next verification steps
 
@@ -302,3 +302,9 @@ This follow-up records the verified publication; its final commit is available i
 **Build / installation:** FolderOnly build succeeded. Installed at **C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe**, preserving both shortcuts. Twelve packaged source files, including the preload, match exactly; packaged name/version/main/type match; installed app.asar equals the build. Both shortcut targets were verified. The user's account, projects and actual view preference were not changed by the isolated check. The original committed example is unchanged; generated runtimes and QA data remain excluded from Git.
 
 **Next action:** publish source/README/log to the private main branch, verify remote objects and align local tracking. The native visibility behavior and persistence checks are complete; live provider writes remain an independent check.
+
+### December 13 2026 Version 0.4.4 publication verified
+
+Published the reviewed source, preload, README and running log as [508b1e799d78f9ff29887b7004cf9da9425c42a1](https://github.com/jp-jpi/ea-local/commit/508b1e799d78f9ff29887b7004cf9da9425c42a1), preserving parent 10491c3ad808fe5d9d5f827c79b32ab0ce3ffcd4 without force. All nine changed blob IDs and the complete 38-file tree 0f829c5a88b08e3019a851ce8cb0937f78609b95 equal the reviewed staged source. GitHub main, immutable log readback and private visibility were verified. Imported the exact commit locally and aligned main/origin/main with a clean working tree. The original example CSV and validation hash are unchanged. User settings/account data, real projects, QA data, dependencies, caches and runtime binaries are excluded.
+
+This follow-up records the verified publication; its final commit is available in Git history. No application code changed after the passing 55-test run, successful packaged hide/show/reload/restart checks or verified 0.4.4 build/install. The isolated test app is closed. The installed executable and existing shortcuts are ready; no GitHub binary release was created.
