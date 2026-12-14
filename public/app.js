@@ -1,10 +1,10 @@
 import { ganttSvg } from '/gantt.mjs';
-import { hierarchyProject, dependencyChoices, scopeChoices, descendantIds } from '/hierarchy.mjs';
+import { hierarchyProject, dependencyChoices, scopeChoices, descendantIds, milestoneFor, dateValue } from '/hierarchy.mjs';
 import { taskChangeErrors } from '/project.mjs';
 const $ = id => document.getElementById(id);
 let session, workspace, selectedProject, busy = false, controller, currentTab = 'timeline', hasModels = false, editingTask = null, editorRevision;
 let selectedDependencies = new Set();
-const fieldIds = { title: 'taskTitle', owner: 'taskOwner', type: 'taskType', parentId: 'taskParent', start: 'taskStart', finish: 'taskFinish', progress: 'taskProgress', dependsOn: 'taskDependencyPicker' };
+const fieldIds = { title: 'taskTitle', owner: 'taskOwner', type: 'taskType', parentId: 'taskParent', reportingDate: 'taskReportingDate', start: 'taskStart', finish: 'taskFinish', progress: 'taskProgress', dependsOn: 'taskDependencyPicker' };
 for (const id of Object.values(fieldIds)) {
   const error = document.createElement('span'); error.id = `${id}Error`; error.className = 'field-error'; error.setAttribute('aria-live', 'polite');
   $(id).after(error); $(id).setAttribute('aria-describedby', error.id);
@@ -78,11 +78,10 @@ function renderProject(result, source = 'local_preview') {
     tr.classList.toggle('summary-row', Boolean(task.isSummary));
     const byId = new Map((selectedProject?.tasks ?? []).map(t => [t.id, t]));
     const dependencies = task.dependsOn.map(id => { const item = byId.get(id); return item ? `${item.number} ${item.title}` : 'Missing predecessor'; }).join('; ');
-    for (const value of [task.owner || 'Unassigned', task.start || (task.isSummary ? 'From children' : 'Unknown'), task.finish || (task.isSummary ? 'From children' : 'Unknown'), typeof task.progress === 'number' ? `${Math.round(task.progress * 100)}%${task.isSummary ? ' · rollup' : ''}` : 'Unknown', dependencies || '—']) { const td = document.createElement('td'); td.textContent = value; tr.append(td); }
+    for (const value of [task.owner || 'Unassigned', task.type === 'milestone' ? '—' : task.start || (task.isSummary ? 'From children' : 'Unknown'), task.type === 'milestone' ? `${task.reportingDate || 'Unknown'} · reporting` : task.finish || (task.isSummary ? 'From children' : 'Unknown'), typeof task.progress === 'number' ? `${Math.round(task.progress * 100)}%${task.isSummary ? ' · rollup' : ''}` : 'Unknown', dependencies || '—']) { const td = document.createElement('td'); td.textContent = value; tr.append(td); }
     const actions = document.createElement('td');
     if (isWorkspace()) {
       const edit = document.createElement('button'); edit.className = 'text-button'; edit.textContent = 'Edit'; edit.setAttribute('aria-label', `Edit ${task.number}: ${task.title}`); edit.dataset.workspaceAction = ''; edit.addEventListener('click', () => openTaskEditor(task)); actions.append(edit);
-      if (task.type !== 'subtask') { const add = document.createElement('button'); add.className = 'text-button child-button'; add.textContent = task.type === 'milestone' ? '+ Task' : '+ Subtask'; add.setAttribute('aria-label', `Add ${task.type === 'milestone' ? 'task' : 'subtask'} within ${task.number} ${task.title}`); add.dataset.workspaceAction = ''; add.addEventListener('click', () => openTaskEditor(null, task.type === 'milestone' ? 'task' : 'subtask', task.id)); actions.append(add); }
     }
     tr.append(actions); $('taskRows').append(tr);
   }
@@ -136,7 +135,7 @@ function showTaskErrors(fields, summary = 'Correct the highlighted fields.') {
 function taskCandidate() {
   let id = editingTask || 'R-PREVIEW'; while (!editingTask && workspace.project.tasks.some(t => t.id === id)) id += '-NEW';
   return { id, title: $('taskTitle').value.trim(), owner: $('taskOwner').value.trim(), type: $('taskType').value, parentId: $('taskType').value === 'milestone' ? null : $('taskParent').value || null,
-    start: $('taskStart').value, finish: $('taskFinish').value, progress: $('taskProgress').value === '' ? null : Number($('taskProgress').value) / 100, dependsOn: [...selectedDependencies] };
+    reportingDate: $('taskType').value === 'milestone' ? $('taskReportingDate').value : '', start: $('taskType').value === 'milestone' ? '' : $('taskStart').value, finish: $('taskType').value === 'milestone' ? '' : $('taskFinish').value, progress: $('taskProgress').value === '' ? null : Number($('taskProgress').value) / 100, dependsOn: [...selectedDependencies] };
 }
 function editorProject() {
   const item = taskCandidate(), tasks = workspace.project.tasks.map(t => t.id === item.id ? item : t); if (!editingTask) tasks.push(item);
@@ -163,23 +162,31 @@ function refreshTaskContext(parentId = $('taskParent').value) {
   $('taskParentField').classList.toggle('hidden', type === 'milestone'); $('taskParent').disabled = type === 'milestone'; $('taskParent').required = type !== 'milestone';
   $('taskParentLabel').textContent = `Within ${parentType}`;
   const item = editorProject().tasks.find(t => t.id === taskCandidate().id), summary = Boolean(item?.isSummary);
-  $('taskNumber').value = item?.number === '?' ? 'Choose a parent' : item?.number || '';
+  $('taskReportingDateField').classList.toggle('hidden', type !== 'milestone');
+  $('taskReportingDate').disabled = type !== 'milestone'; $('taskReportingDate').required = type === 'milestone';
+  $('taskStartField').classList.toggle('hidden', type === 'milestone'); $('taskFinishField').classList.toggle('hidden', type === 'milestone');
   for (const id of ['taskStart', 'taskFinish', 'taskProgress']) { $(id).disabled = summary; $(id).required = !summary; }
-  if (summary) { $('taskStart').value = item.start; $('taskFinish').value = item.finish; $('taskProgress').value = Number((item.progress * 100).toFixed(6)); }
+  if (summary) { $('taskStart').value = type === 'milestone' ? '' : item.start; $('taskFinish').value = type === 'milestone' ? '' : item.finish; $('taskProgress').value = Number((item.progress * 100).toFixed(6)); }
   $('summaryHelp').classList.toggle('hidden', !summary);
+  $('summaryHelp').textContent = type === 'milestone' ? 'Progress is calculated from the tasks and subtasks within this milestone.' : 'Dates and progress are calculated from the subtasks.';
+  const milestone = type === 'milestone' ? null : milestoneFor(workspace.project.tasks, taskCandidate());
+  const deadline = dateValue(milestone?.reportingDate) !== null ? milestone.reportingDate : '';
+  for (const id of ['taskStart', 'taskFinish']) { if (deadline) $(id).max = deadline; else $(id).removeAttribute('max'); }
+  $('milestoneDateHelp').classList.toggle('hidden', type === 'milestone');
+  $('milestoneDateHelp').textContent = deadline ? `Start and finish must be on or before ${milestone.number} ${milestone.title} reporting date: ${deadline}.` : 'Choose a parent whose milestone has a reporting date before saving this item.';
   $('dependencyScope').replaceChildren(...scopeChoices(workspace.project, taskCandidate()).map(s => new Option(s.label, s.id)));
   renderDependencies();
 }
-function openTaskEditor(task = null, type = 'task', parentId = null) {
+function openTaskEditor(task = null) {
   if (busy || !isWorkspace()) return;
   editingTask = task?.id || null; editorRevision = workspace.revision;
   $('taskForm').reset(); clearTaskErrors(); selectedDependencies = new Set(task?.dependsOn || []);
-  $('taskDialogTitle').textContent = task ? `Edit ${task.type} ${task.number}` : `Add ${type}`;
+  $('taskDialogTitle').textContent = task ? `Edit ${task.type} ${task.number}` : 'Add Item';
   $('taskTitle').value = task?.title || ''; $('taskOwner').value = task?.owner || '';
-  $('taskType').value = task?.type || type; $('taskStart').value = task?.start || ''; $('taskFinish').value = task?.finish || '';
+  $('taskType').value = task?.type || (workspace.project.tasks.some(t => t.type === 'milestone') ? 'task' : 'milestone'); $('taskReportingDate').value = task?.reportingDate || ''; $('taskStart').value = task?.type === 'milestone' ? '' : task?.start || ''; $('taskFinish').value = task?.type === 'milestone' ? '' : task?.finish || '';
   $('taskProgress').value = task && task.progress === null ? '' : Number(((task?.progress || 0) * 100).toFixed(6));
   $('taskSaveHelp').textContent = workspace.dirty ? 'Save item writes this item and the current project changes to the CSV register.' : 'Save item validates this entry and writes it directly to the CSV register.';
-  refreshTaskContext(task?.parentId || parentId);
+  refreshTaskContext(task?.parentId || null);
   $('removeTask').classList.toggle('hidden', !task); $('taskDialog').showModal(); $('taskTitle').focus();
 }
 async function refreshModels() {
@@ -256,8 +263,7 @@ $('openProject').addEventListener('click', () => workspaceAction('open', {}, { c
 $('saveProject').addEventListener('click', () => workspaceAction('save', {}, { message: 'Register saved. Gantt and validation files refreshed.' }).catch(error => notice(error.message)));
 $('reloadProject').addEventListener('click', () => workspaceAction('reload', {}, { clearChat: true, message: 'Project reloaded from its saved files.' }).catch(error => notice(error.message)));
 for (const [id, key] of [['showFolder', 'folder'], ['openRegister', 'register'], ['openGantt', 'gantt']]) $(id).addEventListener('click', () => workspaceAction('file', { key }).catch(error => notice(error.message)));
-$('addMilestone').addEventListener('click', () => openTaskEditor(null, 'milestone'));
-$('addTask').addEventListener('click', () => openTaskEditor());
+$('addItem').addEventListener('click', () => openTaskEditor());
 $('taskType').addEventListener('change', () => { clearTaskErrors(); refreshTaskContext(); });
 $('taskParent').addEventListener('change', () => { clearTaskErrors(); refreshTaskContext(); });
 $('dependencyScope').addEventListener('change', renderDependencies);

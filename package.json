@@ -1,6 +1,6 @@
 {
   "name": "ea-local-chat",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "Local project files, task editing, validation and Gantt views with optional ChatGPT plan sign-in.",
@@ -13,7 +13,7 @@
   "build": {
     "appId": "local.ea.prototype",
     "productName": "Executive Assistant",
-    "directories": { "output": "release/build-0.4.0" },
+    "directories": { "output": "release/build-0.4.1" },
     "files": ["desktop/**/*", "lib/**/*", "public/**/*", "server.mjs", "package.json"],
     "asar": true,
     "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "desktop/icon.ico", "signExecutable": false },

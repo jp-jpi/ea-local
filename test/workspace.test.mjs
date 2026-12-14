@@ -17,7 +17,7 @@ async function fixture(t, sampleId = null) {
   const state = await workspace.create(parent, { name: 'File Workflow Test', description: 'Synthetic test data', sampleId });
   return { parent, workspace, state, file: key => path.join(state.folder, FILES[key]) };
 }
-const milestone = { id: 'M-ROOT', title: 'Deliver the result', owner: 'Sample owner', type: 'milestone', parentId: null, start: '', finish: '', progress: 0, dependsOn: [] };
+const milestone = { id: 'M-ROOT', title: 'Deliver the result', owner: 'Sample owner', type: 'milestone', parentId: null, reportingDate: '2027-01-31', start: '', finish: '', progress: 0, dependsOn: [] };
 const task = { id: 'T-001', title: 'Inspect the prototype', owner: 'Sample owner', type: 'task', parentId: 'M-ROOT', start: '2027-01-04', finish: '2027-01-05', progress: .25, dependsOn: [] };
 
 test('draft edits and explicit save retain CSV backups and reopen ordinary files', async t => {
@@ -41,11 +41,11 @@ test('Save item writes the CSV immediately and rejects bad input without adding 
   const saved = await f.workspace.saveTask('create', task); assert.equal(saved.dirty, false);
   assert.equal(parseCsv(await readFile(f.file('register'), 'utf8'))[1].title, task.title);
 });
-test('weekend-only tasks and multi-day milestone summaries can be saved', async t => {
+test('weekend-only tasks retain the fixed milestone reporting date', async t => {
   const f = await fixture(t); await f.workspace.saveTask('create', milestone);
   const saved = await f.workspace.saveTask('create', { ...task, start: '2026-12-12', finish: '2026-12-13', progress: .5 });
   assert.equal(saved.result.status, 'PASS'); assert.equal(saved.result.completion, .5);
-  assert.equal(saved.project.tasks[0].start, '2026-12-12'); assert.equal(saved.project.tasks[0].finish, '2026-12-13');
+  assert.equal(saved.project.tasks[0].reportingDate, milestone.reportingDate); assert.equal(saved.project.tasks[0].finish, milestone.reportingDate);
   assert.ok(!saved.result.findings.some(f => ['WORKDAY', 'MILESTONE'].includes(f.rule)));
 });
 test('hierarchy numbering and rollups avoid counting a parent task twice', async t => {
@@ -53,7 +53,7 @@ test('hierarchy numbering and rollups avoid counting a parent task twice', async
   await f.workspace.setTask('create', { ...task, id: 'S-1', type: 'subtask', parentId: task.id, start: '2027-01-09', finish: '2027-01-10', progress: .5 });
   const s = await f.workspace.saveTask('create', { ...task, id: 'S-2', type: 'subtask', parentId: task.id, start: '2027-01-11', finish: '2027-01-11', progress: 1 });
   assert.deepEqual(s.project.tasks.map(t => t.number), ['1', '1.1', '1.1.1', '1.1.2']);
-  assert.equal(s.project.tasks[0].start, '2027-01-09'); assert.equal(s.project.tasks[0].finish, '2027-01-11');
+  assert.equal(s.project.tasks[0].reportingDate, milestone.reportingDate); assert.equal(s.project.tasks[1].start, '2027-01-09'); assert.equal(s.project.tasks[1].finish, '2027-01-11');
   assert.ok(Math.abs(s.result.completion - 2 / 3) < 1e-10); assert.ok(Math.abs(s.project.tasks[1].progress - 2 / 3) < 1e-10);
 });
 test('wrong parents and parent/child dependencies are rejected before mutation', async t => {
@@ -92,16 +92,16 @@ test('CSV preserves Unicode, multiline strings, quotes, formula-like titles, and
 });
 test('outside edits and stale revisions do not leave a phantom saved task', async t => {
   const f = await fixture(t, 'baseline'), before = f.workspace.snapshot();
-  await assert.rejects(f.workspace.saveTask('create', { ...task, parentId: 'M-01' }, -1), e => e.status === 409);
+  await assert.rejects(f.workspace.saveTask('create', { ...task, parentId: 'M-01', start: '2026-12-19', finish: '2026-12-20' }, -1), e => e.status === 409);
   const external = parseCsv(await readFile(f.file('register'), 'utf8')); external[1].title = 'Changed in Excel'; const csv = registerCsv(external); await writeFile(f.file('register'), csv);
-  await assert.rejects(f.workspace.saveTask('create', { ...task, parentId: 'M-01' }), e => e.status === 409);
+  await assert.rejects(f.workspace.saveTask('create', { ...task, parentId: 'M-01', start: '2026-12-19', finish: '2026-12-20' }), e => e.status === 409);
   assert.equal(f.workspace.snapshot().project.tasks.length, before.project.tasks.length); assert.equal(f.workspace.isDirty(), false); assert.equal(await readFile(f.file('register'), 'utf8'), csv);
   assert.equal((await f.workspace.reload()).project.tasks[1].title, 'Changed in Excel');
 });
 test('existing imported findings remain visible without vetoing file saves', async t => {
   const f = await fixture(t, 'baseline'); const rows = parseCsv(await readFile(f.file('register'), 'utf8')); rows[1].start = '';
   await writeFile(f.file('register'), registerCsv(rows)); await f.workspace.reload();
-  const saved = await f.workspace.saveTask('create', { ...task, parentId: 'M-01', start: '2027-02-01', finish: '2027-02-02' });
+  const saved = await f.workspace.saveTask('create', { ...task, parentId: 'M-01', start: '2026-12-19', finish: '2026-12-20' });
   assert.equal(saved.result.status, 'FAIL'); assert.equal(saved.dirty, false); assert.equal(parseCsv(await readFile(f.file('register'), 'utf8')).length, 7);
 });
 test('old flat registers upgrade only on save and retain original CSV bytes', async t => {
@@ -138,10 +138,57 @@ test('Gantt scales actual dates, renders containers, and escapes user labels', (
 });
 test('AI hierarchy tools accept visible numbers and share the same validated draft', async t => {
   const f = await fixture(t); const context = { workspace: f.workspace, access: {}, target: 'workspace' };
-  await executeProjectTool('add_task', { title: milestone.title, owner: milestone.owner, type: 'milestone', parent_id: '', start: '', finish: '', progress_percent: 0, depends_on: [] }, context);
+  await executeProjectTool('add_task', { title: milestone.title, owner: milestone.owner, type: 'milestone', parent_id: '', reporting_date: milestone.reportingDate, start: '', finish: '', progress_percent: 0, depends_on: [] }, context);
   const added = await executeProjectTool('add_task', { title: task.title, owner: task.owner, type: task.type, parent_id: '1', start: task.start, finish: task.finish, progress_percent: 25, depends_on: [] }, context);
   assert.equal(added.state.dirty, true); assert.equal(added.result.project.tasks[1].number, '1.1'); assert.ok(!JSON.stringify(added.result).includes(f.parent));
   await executeProjectTool('save_project', {}, context); assert.equal(parseCsv(await readFile(f.file('register'), 'utf8'))[1].title, task.title);
   const defs = projectToolDefinitions(true); assert.throws(() => validateToolArguments('open_project', { path: 'arbitrary' }, defs), /invalid tool arguments/);
   await assert.rejects(executeProjectTool('add_task', {}, { ...context, target: 'baseline' }), /Select a real project/);
+});
+
+test('milestones require one real reporting date and retain it across saves and reopening', async t => {
+  const f = await fixture(t);
+  for (const reportingDate of ['', '2027-02-30']) await assert.rejects(f.workspace.saveTask('create', { ...milestone, reportingDate }), e => Boolean(e.fields.reportingDate));
+  assert.equal(f.workspace.snapshot().project.tasks.length, 0);
+  await f.workspace.saveTask('create', { ...milestone, reportingDate: '2027-01-10' });
+  await f.workspace.saveTask('create', { ...task, start: '2027-01-09', finish: '2027-01-10' });
+  await f.workspace.saveTask('update', { id: task.id, start: '2027-01-08', finish: '2027-01-08' });
+  const rows = parseCsv(await readFile(f.file('register'), 'utf8'));
+  assert.equal(rows[0].reportingDate, '2027-01-10'); assert.equal(rows[0].start, ''); assert.equal(rows[0].finish, '');
+  const reopened = await new ProjectWorkspace().openFile(f.file('project'));
+  assert.equal(reopened.project.tasks[0].reportingDate, '2027-01-10'); assert.equal(reopened.project.tasks[0].finish, '2027-01-10');
+  assert.equal(reopened.result.chart.finish, '2027-01-10');
+  assert.match(await readFile(f.file('gantt'), 'utf8'), /reporting date 2027-01-10/);
+});
+
+test('tasks and subtasks cannot exceed the milestone date, including moves and deadline edits', async t => {
+  const f = await fixture(t); await f.workspace.saveTask('create', { ...milestone, reportingDate: '2027-01-10' });
+  const original = await readFile(f.file('register'), 'utf8');
+  for (const dates of [{ start: '2027-01-11', finish: '2027-01-12' }, { start: '2027-01-09', finish: '2027-01-11' }]) {
+    await assert.rejects(f.workspace.saveTask('create', { ...task, ...dates }), e => Boolean(e.fields.finish));
+    assert.equal(await readFile(f.file('register'), 'utf8'), original);
+  }
+  await f.workspace.saveTask('create', { ...task, start: '2027-01-09', finish: '2027-01-10' });
+  await assert.rejects(f.workspace.saveTask('create', { ...task, id: 'S-1', type: 'subtask', parentId: task.id, start: '2027-01-10', finish: '2027-01-11' }), e => Boolean(e.fields.finish));
+  await f.workspace.saveTask('create', { ...task, id: 'S-1', type: 'subtask', parentId: task.id, start: '2027-01-10', finish: '2027-01-10' });
+  const before = await readFile(f.file('register'), 'utf8');
+  await assert.rejects(f.workspace.saveTask('update', { id: milestone.id, reportingDate: '2027-01-09' }), e => Boolean(e.fields.reportingDate));
+  await f.workspace.saveTask('create', { ...milestone, id: 'M-EARLY', reportingDate: '2027-01-09' });
+  await assert.rejects(f.workspace.saveTask('update', { id: task.id, parentId: 'M-EARLY' }), e => Boolean(e.fields.finish));
+  assert.equal(f.workspace.snapshot().project.tasks.find(t => t.id === task.id).parentId, milestone.id);
+  assert.equal(parseCsv(before)[0].reportingDate, '2027-01-10');
+});
+
+test('version 2 registers carry forward existing dates in memory and preserve both original files', async t => {
+  const f = await fixture(t), metadata = JSON.parse(await readFile(f.file('project'), 'utf8'));
+  metadata.schemaVersion = 2; const json = JSON.stringify(metadata); await writeFile(f.file('project'), json);
+  const csv = '\uFEFF"Number","Task ID","Parent ID","Task","Owner","Type","Start","Finish","Progress (%)","Depends on"\r\n"1","M-ROOT","","Original goal","Alex","milestone","2027-01-04","2027-01-10","50",""\r\n"1.1","T-001","M-ROOT","Original task","Alex","task","2027-01-04","2027-01-10","50",""\r\n';
+  await writeFile(f.file('register'), csv);
+  const loaded = await f.workspace.reload(); assert.equal(loaded.dirty, true); assert.equal(loaded.project.tasks[0].reportingDate, '2027-01-10');
+  assert.match(loaded.migrationNote, /latest existing scheduled dates/); assert.equal(await readFile(f.file('register'), 'utf8'), csv); assert.equal(await readFile(f.file('project'), 'utf8'), json);
+  await f.workspace.save(); const backups = await readdir(path.join(f.state.folder, 'Backups'));
+  const bytes = await Promise.all(backups.map(n => readFile(path.join(f.state.folder, 'Backups', n), 'utf8')));
+  assert.ok(bytes.includes(csv)); assert.ok(bytes.includes(json));
+  const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.equal(reopened.project.tasks[0].reportingDate, '2027-01-10'); assert.equal(reopened.dirty, false);
+  assert.equal(JSON.parse(await readFile(f.file('project'), 'utf8')).schemaVersion, 3);
 });

@@ -10,30 +10,29 @@ This local application log is separate from the EA governance Development Log an
 
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.0** | Hierarchy, task-form validation, direct CSV saves, dependency dropdowns, and named desktop delivery. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.0 source and this log published as [1927618](https://github.com/jp-jpi/ea-local/commit/1927618d98c4dd4e7edae568dd577d6058759fd4). All 19 changed blob IDs and the complete 35-file tree match the reviewed local index. Remote main and private visibility verified. Local main/origin/main aligned with a clean working tree. |
-| Desktop delivery | **Installed with Desktop and Start menu shortcuts** | Executable: C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker identifies 0.4.0; installed app.asar hash matches the folder build. |
-| Build | 0.4.0 folder build succeeds | release/build-0.4.0/win-unpacked/Executive Assistant.exe. Eleven packaged application runtime/source files match source. No 0.4.0 single-file portable executable or GitHub binary release was produced. |
-| Project files | Milestone → Task → Subtask, numbers 1 / 1.1 / 1.1.1 | Normal CSV remains in the user-selected folder. Save item validates and writes it immediately. Save project accepts existing imported findings. |
-| Validation | All calendar dates allowed; entry validation before mutation | Milestones and tasks with subtasks roll up leaf dates/progress. Parent and dependency selection use dropdowns. |
-| Automated verification | **44/44 tests pass on December 13** | Full node --test suite, including filesystem migration/backups, hierarchy/rollups, immediate saves, invalid-entry rejection, and both HTTP workflow tests. Syntax/reference checks also pass. |
-| Native verification | Launch and sample hierarchy/Gantt observed in 0.4.0 | Native project chooser opened, but the computer-use helper could not reliably operate it. Full native task-entry/save/reopen check remains open. |
-| Live provider verification | Last confirmed in **0.2.1** | User confirmed ChatGPT sign-in, model discovery, and a read-only sample response with no errors. New write tools have automated/mock coverage only. |
-| Existing example / user data | Original synthetic example unchanged; no real project upgraded | Old flat registers migrate in memory and require a save to write the new format. Previous CSV and original project metadata are backed up. The old EA Local window and user's Excel session were left untouched. |
+| Application source | Version **0.4.1** | One Add Item form, no Number input, one fixed milestone reporting date, child date limits. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Previous verified head a997587. User's publication instruction remains in effect; 0.4.1 source/log publication follows final review. |
+| Desktop delivery | **0.4.1 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker identifies 0.4.1; Desktop/Start menu shortcuts point to that executable. User confirmed closing 0.4.0 before replacement. |
+| Build | 0.4.1 folder build succeeds | release/build-0.4.1/win-unpacked/Executive Assistant.exe. Ten packaged source files match exactly; runtime metadata matches; installed app.asar hash equals build. |
+| Project files | Schema 3 CSV with Reporting date | Milestones store one date; tasks/subtasks retain Start and Finish. Old registers migrate in memory, with original CSV/metadata backups on upgrade save. |
+| Validation | Reporting date is the task/subtask upper date limit | Inclusive boundary; weekends allowed. Moving work or bringing a reporting date forward cannot introduce later child dates. UI, API and model tools share validation. |
+| Automated verification | **47/47 tests pass on December 13** | Full node --test including persistence/reopening, exact deadline and weekend boundaries, rejected task/subtask dates, deadline edits/moves, schema 2 migration/backups and HTTP workflows. Syntax and 180 literal interface references pass. |
+| Native verification | Full form check remains open | Isolated source harness launched with synthetic data; activation failed with foreground process-ID error. Window was subsequently closed. No successful native task-entry/save/reopen result is claimed. Prior 0.4.0 sample launch/Gantt remains historical. |
+| Live provider verification | Last confirmed in **0.2.1** | Sign-in, model discovery and read-only sample response were user-confirmed. New write tools have automated/mock coverage only. |
+| Existing user data | No real project upgraded or changed during this work | Synthetic example CSV remains unchanged; project conversion occurs only when the user saves. |
 
-**Immediate next action:** complete the native task-entry/save/reopen checkpoint below when the file chooser can be operated reliably. The reviewed 0.4.0 source is published; this publication record accompanies a documentation follow-up.
+**Immediate next action:** publish and verify the reviewed 0.4.1 source/log, then verify the Add Item form natively when desktop automation can reliably target the window.
 
 ## Next verification steps
 
-1. Save any wanted work in the older EA Local window and close it. A second launch may focus an already running instance. Keep the existing Excel document safe; close its CSV before the app writes if Excel locks it.
-2. Open the **Executive Assistant** Desktop shortcut. Confirm version **0.4.0** in the header. No ChatGPT connection is needed for project controls.
-3. Create a separate test project with an empty register. Add a milestone, use **+ Task**, and attempt Save item with a missing title or finish before start. Confirm field feedback and no added row.
-4. Correct the task using a Saturday/Sunday span and Save item. Open saved CSV and confirm the new row is already present without another Save project click.
-5. Add subtasks; confirm numbers 1.1.1 / 1.1.2, calculated summary fields, and named dependencies selected through the scope and predecessor dropdowns.
-6. Close/reopen the app and that test project. Confirm the saved hierarchy survives and the Gantt uses the same data. Record the actual native result here.
-7. Separately, reconnect ChatGPT and request a task edit; verify the shared draft changes and save only when requested. Inspect the actual CSV. Automated provider mocks do not establish real account eligibility.
+1. Launch the existing **Executive Assistant** Desktop shortcut. Confirm **0.4.1** in the header. The installed path has not changed. No AI connection is needed.
+2. In a separate test project, open Task register and confirm there is one **Add Item** button. Select Milestone; confirm no Number field or parent selector appears and only Reporting date is requested.
+3. Save a milestone with a reporting date. Add a task through the same button, select its milestone, and confirm both date pickers are capped at that reporting date.
+4. Save work exactly on that date. Attempt later task/subtask dates and bringing the milestone date before existing child work; confirm rejection, field feedback, and no saved changes.
+5. Reopen the test project and its CSV/Gantt. Confirm the milestone reporting date stays fixed, the register has one milestone date, and the Gantt shows the reporting marker.
+6. Separately verify live ChatGPT edits and an explicitly requested save. Provider mocks do not establish live account results.
 
-GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide the current local delivery.
+GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
 ## Decisions in effect
 
@@ -201,3 +200,25 @@ Published the reviewed 0.4.0 source, tests, build/install scripts, README and ru
 This documentation follow-up records the verified publication; its final commit is available in Git history. No code or verification outcome changed after the source publication. The installed 0.4.0 executable remains the local delivery; no GitHub binary release was published.
 
 **Next action:** finish the native checkpoint and separately verify live provider writes. The implemented changes, local installation and source publication are complete; those two verification gaps remain explicit.
+
+### December 13 2026 Unified Add Item and fixed milestone reporting dates in 0.4.1
+
+**Request:** replace Add milestone / Add task with one **Add Item** button and the existing Level choice; remove the read-only Number field; infer project membership for milestones; give each milestone one reporting date; require every task/subtask start and finish to be on or before that reporting date.
+
+**Changes:**
+
+- public/index.html and public/app.js now expose one Add Item entry point. Removed the two old add buttons, per-row child-add buttons and the Number input. Level and parent dropdowns remain; a milestone has no parent control and implicitly belongs to the current project. Automatic numbers remain in the register/Gantt.
+- Milestone mode shows one required Reporting date and hides Start/Finish. Task/subtask mode shows Start/Finish with max set to the containing milestone reporting date and an explicit deadline hint. The shared validator supplies field errors before acceptance and the server enforces the same rule.
+- lib/hierarchy.mjs keeps milestone reporting dates fixed, derives only their chart position, and retains leaf-weighted progress. Task summary date spans still derive from subtasks. lib/project.mjs rejects missing/invalid milestone dates and dates after the deadline, including moving existing work or advancing a milestone reporting date. Deadline errors from affected children map to the reporting-date field when editing a milestone.
+- Schema 3 adds Reporting date to Task Register.csv. Milestone Start/Finish cells are blank; one reporting date persists across saves/reopening. Existing v1/v2 readers remain supported. During migration the latest valid existing scheduled date is carried forward, with a review notice; empty undated milestones require an entered date. No automatic disk rewrite occurs on opening. Original CSV and project metadata are backed up on upgrade save.
+- Model add/update schemas include reporting_date; instructions require the milestone date and reject late child dates. lib/gantt.mjs displays milestone reporting dates as diamonds, with separate task summary spans.
+
+**Verification:** all **47 tests pass**. Added meaningful checks for missing/rolled reporting dates, fixed-date persistence and reopening, one stored milestone date, exact deadline/weekend acceptance, later task/subtask rejection without mutation, rejected deadline changes and moves, original-file preservation during v2 migration, and HTTP deadline-field errors. Syntax checks pass. All 180 literal UI references resolve, one Add Item ID exists, and old add/number control IDs are absent. Original example files were not changed.
+
+The first full run passed 46/47: the external-conflict test used task dates later than the new sample milestone deadline and correctly hit entry validation first. That fixture was changed to valid in-bound dates so the test reaches its intended conflict path; the complete rerun passed 47/47.
+
+**Build / installation:** scripts/build-desktop.ps1 -FolderOnly built release/build-0.4.1/win-unpacked. After the user replied “closed” for the running 0.4.0 instance, scripts/install-local.ps1 replaced the installed runtime at **C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe**, preserving the shortcut names and account-registration location. Ten packaged source files match current source exactly; packaged name/version/main/type match (builder omits development metadata), the installed app.asar hash equals the build, and both shortcut targets were verified. Ready marker is 0.4.1.
+
+**Native check:** an isolated source harness with synthetic project and a stubbed chooser was launched to inspect the actual form without editing user projects. Desktop activation failed with “foreground window did not report a process id”; after refresh that window was no longer present. No native form save/reopen success is claimed. Automated HTTP/filesystem checks establish application behavior; live provider writes remain unverified. No authentication or real project data was touched.
+
+**Next action:** publish source/README/log to private main under the existing user authorization, verify remote objects and local alignment, and preserve the remaining native/live verification gaps.

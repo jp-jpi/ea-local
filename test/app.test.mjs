@@ -277,10 +277,12 @@ test('desktop file workflow works signed out and opens only the managed project 
   assert.equal((await h.request('/api/workspace/create', { name: 'Offline Test', description: '', template: 'empty' }, { 'x-ea-csrf': 'wrong' })).status, 403);
   const created = await (await h.request('/api/workspace/create', { name: 'Offline Test', description: '', template: 'empty', path: 'ignored-arbitrary-path' })).json();
   assert.equal(created.workspace.folder, path.join(await realpath(h.dataDir), 'Offline Test'));
-  const goal = await (await h.request('/api/workspace/save-task', { mode: 'create', expectedRevision: created.workspace.revision, task: { title: 'Offline milestone', owner: 'Sample owner', parentId: null, type: 'milestone', start: '', finish: '', progress: 0, dependsOn: [] } })).json();
+  const goal = await (await h.request('/api/workspace/save-task', { mode: 'create', expectedRevision: created.workspace.revision, task: { title: 'Offline milestone', owner: 'Sample owner', parentId: null, type: 'milestone', reportingDate: '2027-01-05', start: '', finish: '', progress: 0, dependsOn: [] } })).json();
   const parentId = goal.workspace.project.tasks[0].id;
   const invalid = await h.request('/api/workspace/save-task', { mode: 'create', task: { title: 'Bad task', owner: '', type: 'task', parentId, start: '2027-01-05', finish: '2027-01-04', progress: 0, dependsOn: [] } });
   assert.equal(invalid.status, 422); assert.match((await invalid.json()).fields.finish, /Finish/);
+  const late = await h.request('/api/workspace/save-task', { mode: 'create', task: { title: 'Late task', owner: '', type: 'task', parentId, start: '2027-01-05', finish: '2027-01-06', progress: 0, dependsOn: [] } });
+  assert.equal(late.status, 422); assert.match((await late.json()).fields.finish, /reporting date 2027-01-05/);
   const saved = await (await h.request('/api/workspace/save-task', { mode: 'create', expectedRevision: goal.workspace.revision, task: { title: 'Offline task', owner: 'Sample owner', start: '2027-01-04', finish: '2027-01-05', progress: .5, type: 'task', parentId, dependsOn: [] } })).json();
   assert.equal(saved.workspace.dirty, false);
   assert.match(await readFile(saved.workspace.files.register, 'utf8'), /Offline task/);
@@ -288,6 +290,7 @@ test('desktop file workflow works signed out and opens only the managed project 
   await h.request('/api/workspace/file', { key: 'folder' }); assert.equal(shown, saved.workspace.folder);
   await h.request('/api/workspace/file', { key: 'register' }); assert.equal(opened, saved.workspace.files.register);
   const reopened = await (await h.request('/api/workspace/open', {})).json();
+  assert.equal(reopened.workspace.project.tasks.length, 2); assert.equal(reopened.workspace.project.tasks[0].reportingDate, '2027-01-05');
   assert.equal(reopened.workspace.project.tasks[1].title, 'Offline task');
   const preview = await (await h.request('/api/project?sample=workspace')).json(); assert.equal(preview.result.completion, .5);
 });
@@ -297,8 +300,8 @@ test('HTTP model calls change the shared draft then save the actual register', a
   const h = await harness(t, {
     projectAccess: { chooseParent: async () => h.dataDir },
     bufferedResponses: [
-      call('add_task', { title: 'Model milestone', owner: 'Synthetic owner', type: 'milestone', parent_id: '', start: '', finish: '', progress_percent: 0, depends_on: [] }, 'milestone'),
-      call('add_task', { title: 'Model task', owner: 'Synthetic owner', type: 'task', parent_id: '1', start: '2027-01-04', finish: '2027-01-05', progress_percent: 20, depends_on: [] }, 'add'),
+      call('add_task', { title: 'Model milestone', owner: 'Synthetic owner', type: 'milestone', parent_id: '', reporting_date: '2027-01-05', start: '', finish: '', progress_percent: 0, depends_on: [] }, 'milestone'),
+      call('add_task', { title: 'Model task', owner: 'Synthetic owner', type: 'task', parent_id: '1', reporting_date: '', start: '2027-01-04', finish: '2027-01-05', progress_percent: 20, depends_on: [] }, 'add'),
       call('save_project', {}, 'save'),
       call('validate_project', {}, 'validate'),
       { status: 'completed', output: [answer('Saved and checked the register.')] }
