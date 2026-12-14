@@ -11,9 +11,9 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.5** | Persistent saved-project list, direct project selection and automatic last-project restoration. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.5 publication is pending; prior 0.4.4 history remains intact. |
-| Desktop delivery | **0.4.5 build ready; installation pending app closure** | Stable target: C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. The installed 0.4.4 instance must close before replacement. |
-| Build | 0.4.5 folder build succeeds | release/build-0.4.5/win-unpacked/Executive Assistant.exe. Packaged app passed project selection and full restart checks. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.5 source/log published as [ad3d009](https://github.com/jp-jpi/ea-local/commit/ad3d009f519e478810240df3093dad7c071d34d8). All thirteen changed blobs and the complete 40-file tree match the reviewed index. Remote main, immutable log readback, private visibility and local alignment verified. |
+| Desktop delivery | **0.4.5 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed app.asar matches the build; ready marker and both shortcut targets verified. |
+| Build | 0.4.5 folder build succeeds | release/build-0.4.5/win-unpacked/Executive Assistant.exe. Thirteen packaged source files and runtime metadata match; packaged app passed project selection and full restart checks. |
 | AI visibility | AI → Show AI features | Unchecked hides chat, connection/model controls, usage link and AI source badge; workspace uses the available width. Showing restores current in-memory chat/connection. |
 | View preference | Saved locally and remembered | ui-settings.json under the Electron user-data folder. Tested hidden mode across page reload and full app restart in an isolated profile. |
 | Project behavior | Last loaded local project returns automatically | Projects lists named saved entries; choosing one avoids the file chooser. Older projects need Add existing project once. Autosave and project data format retained. |
@@ -22,7 +22,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | Project-list model tools have injected-tool/HTTP coverage; no new live provider run claimed. |
 | Existing user data | Project files untouched | Only synthetic projects were used for QA. The running 0.4.4 instance has no active real workspace to carry over. Committed example unchanged. |
 
-**Immediate next action:** close the installed 0.4.4 instance, install and verify 0.4.5, and publish the reviewed source and log to GitHub.
+**Immediate next action:** use the existing Desktop shortcut to open 0.4.5. Add an older project once through Projects → Add existing project; subsequent selections and launches use the saved list. The update is installed and its source is published.
 
 ## Next verification steps
 
@@ -323,3 +323,12 @@ This follow-up records the verified publication; its final commit is available i
 **Build and native verification:** the 0.4.5 folder build succeeded; thirteen packaged source files match the source and runtime package metadata matches. Actual packaged-app checks used an isolated profile and two synthetic projects. Beta opened automatically at startup; Projects listed Beta and Alpha; clicking Alpha opened it without a file chooser. After a full close and restart, Alpha opened automatically. The QA instances were closed. No ChatGPT sign-in, live model operation or real project edit was performed.
 
 **Delivery state:** installation awaits closure of the running 0.4.4 instance. The 0.4.5 build is ready at release/build-0.4.5/win-unpacked/Executive Assistant.exe. Source/log publication is pending. Existing application paths and shortcuts remain the delivery targets.
+
+
+### December 13 2026 Installation and GitHub verification for 0.4.5
+
+The user confirmed the installed app was closed. The user also authorized closing these test-project windows during future updates without another confirmation. The local installer completed successfully for 0.4.5 at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. The ready marker reports 0.4.5, the installed app.asar SHA-256 matches the tested build, and Desktop/Start menu shortcuts target that executable. No real project files were edited or moved.
+
+The reviewed source, tests, README and running log were published to private jp-jpi/ea-local main as ad3d009f519e478810240df3093dad7c071d34d8. All thirteen uploaded changed blob IDs matched the reviewed local index. The full 40-file Git tree matched 0ee9095d37abaac0893d7b083cb3202a84c9aebd. Remote main, immutable log readback and private visibility were verified. Local main and origin/main were aligned to that exact commit with prior history preserved. This documentation follow-up records the completed installation and publication. Native restore/selection checks used synthetic projects; live model/provider writes remain unverified. No release binary was uploaded.
+
+**Result:** 0.4.5 is installed at the stable location and source is published. Use the existing shortcut; older projects need one-time Add existing project, then appear in the saved list and reopen automatically when last selected.
