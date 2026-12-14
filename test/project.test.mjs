@@ -44,3 +44,17 @@ test('tool is deterministic and cannot mutate its source', () => {
   assert.deepEqual(runProjectTool('baseline'), runProjectTool('baseline'));
   assert.throws(() => runProjectTool('../../private'), /bundled/);
 });
+
+
+test('dependencies permit the predecessor finish date and later, but reject an earlier start', () => {
+  const project = getSample('baseline');
+  for (const [start, errors] of [['2026-12-08', 0], ['2026-12-09', 0], ['2026-12-07', 1]]) {
+    project.tasks[2].start = start;
+    const findings = validateProject(project).findings.filter(f => f.rule === 'FS_DEPENDENCY' && f.taskId === 'T-02');
+    assert.equal(findings.length, errors); if (errors) assert.match(findings[0].message, /on or after.*12\/08\/2026/);
+  }
+  project.tasks.push({ ...project.tasks[0], id: 'M-SECOND', reportingDate: '2026-12-08', dependsOn: ['T-01'] });
+  assert.ok(!validateProject(project).findings.some(f => f.rule === 'FS_DEPENDENCY' && f.taskId === 'M-SECOND'));
+  project.tasks.at(-1).reportingDate = '2026-12-07';
+  assert.equal(validateProject(project).findings.find(f => f.rule === 'FS_DEPENDENCY' && f.taskId === 'M-SECOND').field, 'reportingDate');
+});

@@ -212,3 +212,19 @@ test('register progress patches persist percentages, completion and reset withou
   await assert.rejects(f.workspace.saveTask('update', { id: 'S-1', progress: 1.01 }), e => Boolean(e.fields.progress));
   assert.deepEqual(await readFile(f.file('register')), before);
 });
+
+
+test('same-day dependencies save and reopen for tasks and subtasks while earlier work stays rejected', async t => {
+  const f = await fixture(t); await f.workspace.saveTask('create', milestone); await f.workspace.saveTask('create', task);
+  const successor = { ...task, id: 'T-NEXT', title: 'Same-day handoff', start: task.finish, finish: '2027-01-06', dependsOn: [task.id] };
+  await f.workspace.saveTask('create', successor);
+  await f.workspace.saveTask('create', { ...successor, id: 'S-NEXT', type: 'subtask', parentId: successor.id });
+  const reopened = await new ProjectWorkspace().openFile(f.file('project'));
+  assert.equal(reopened.project.tasks.find(t => t.id === 'S-NEXT').start, task.finish);
+  assert.ok(!reopened.result.findings.some(f => f.rule === 'FS_DEPENDENCY'));
+  const bytes = await readFile(f.file('register'));
+  await assert.rejects(f.workspace.saveTask('update', { id: 'S-NEXT', start: '2027-01-04' }), e => Boolean(e.fields.start));
+  assert.deepEqual(await readFile(f.file('register')), bytes);
+  await f.workspace.saveTask('update', { id: 'S-NEXT', start: '2027-01-06' });
+  assert.equal(parseCsv(await readFile(f.file('register'), 'utf8')).find(t => t.id === 'S-NEXT').start, '2027-01-06');
+});

@@ -43,7 +43,7 @@ test('a deadline error on a calculated task opens the offending subtask date', (
 
 test('a calculated successor start opens the earliest leaf work supplying that start', () => {
   const project = getSample('baseline');
-  project.tasks.push({ ...project.tasks[2], id: 'S-EARLY', type: 'subtask', parentId: 'T-02', start: '2026-12-08', finish: '2026-12-10', dependsOn: [] });
+  project.tasks.push({ ...project.tasks[2], id: 'S-EARLY', type: 'subtask', parentId: 'T-02', start: '2026-12-07', finish: '2026-12-10', dependsOn: [] });
   const finding = validateProject(project).findings.find(f => f.rule === 'FS_DEPENDENCY' && f.taskId === 'T-02');
   assert.ok(finding);
   const target = findingTarget(project, finding); assert.equal(target.itemId, 'S-EARLY'); assert.equal(target.field, 'start');

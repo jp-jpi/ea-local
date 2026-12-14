@@ -10,29 +10,25 @@ This local application log is separate from the EA governance Development Log an
 
 | Area | State as of December 14 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.6** | Inline register progress and Complete, contextual child creation, three hierarchy row tones and American display dates. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.6 source/log published as [e6ca80b](https://github.com/jp-jpi/ea-local/commit/e6ca80b00a28b8d7282ccb34bc104234126cb9e2). All sixteen changed blobs and the full 42-file tree match the reviewed index. Remote main, immutable log/interface readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.6 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, build/archive equality and both shortcut targets verified. |
-| Build | 0.4.6 folder build succeeds | release/build-0.4.6/win-unpacked/Executive Assistant.exe. Fourteen packaged source files and runtime metadata match. |
-| Progress | Editable on leaf task/subtask rows | Percentages from 0 through 100, including decimals. Complete saves 100% and replaces the percentage; clearing Complete saves 0%. Milestone/task summaries still calculate from child work. |
-| Hierarchy controls | Add task on milestones; Add subtask on tasks | Buttons beside Edit preselect the correct level and parent. Mid-gray milestone rows, light-gray task rows, white subtask rows. |
-| Dates | MM/DD/YYYY presentation | Register, date pickers, findings, Gantt date range/tooltips and project-list timestamps. Stored CSV/JSON dates retain YYYY-MM-DD. |
-| Project behavior | Autosave, saved-project list and last-project restore retained | Progress saves use the existing validated partial update and revision/conflict handling. New work defaults to 0%; editing details preserves progress. |
-| AI visibility | Existing native checkbox and local preference retained | No change to connection or visibility behavior. |
-| Automated verification | **66/66 tests pass on December 14** | JavaScript/preload syntax and all 206 literal UI references pass. New persistence, progress-finding and date-format cases pass. |
-| Native verification | Actual packaged executable tested with synthetic data | 37.5% written to CSV; Complete wrote 100%, clearing wrote 0%; 101% rejected without changing CSV. Parent rollups, contextual form level/parent, removed progress field, US date fields and hierarchy tones observed. |
-| Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed; model behavior remains covered with injected responses. |
-| Existing user data | Real project files untouched | QA used an isolated local profile and synthetic projects. Committed example unchanged. |
+| Application source | Version **0.4.7** | A dependent item may start on or after its predecessor finish date, including the same day. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.7 publication pending; prior history preserved. |
+| Desktop delivery | **0.4.7 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, archive/build equality and both shortcut targets verified. |
+| Build | 0.4.7 folder build succeeds | release/build-0.4.7/win-unpacked/Executive Assistant.exe. Fourteen packaged source files and runtime metadata match. |
+| Dependency rule | Successor start >= predecessor finish | Shared item/project validation and AI guidance agree. Earlier starts remain errors; hierarchy and dependency-cycle checks retain their existing behavior. |
+| Existing workflow | 0.4.6 progress, Complete, child creation, row shades and American dates retained | No project schema or storage-date change. Saved project list, startup restoration, autosave and AI visibility retained. |
+| Automated verification | **68/68 tests pass on December 14** | Same-day/later acceptance, earlier rejection, milestone boundary, task/subtask save and reopen, plus the existing suite. Syntax/diff checks pass. |
+| Native verification | Prior 0.4.6 register interface checks remain historical | This bounded validation change has shared-validator and persistence coverage; no new native dependency-entry run claimed. The open installed window was closed using prior user authorization. |
+| Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed. |
+| Existing user data | No project records edited by this change | QA used synthetic temporary projects. Committed example unchanged. |
 
-**Immediate next action:** open 0.4.6 using the existing Desktop shortcut and use Task register to update progress. The application is installed and its source is published.
+**Immediate next action:** finish GitHub publication, then launch the existing Desktop shortcut. A dependent item may now start on its predecessor finish date.
 
 ## Next verification steps
 
-1. Launch the existing Executive Assistant shortcut after updating and confirm **0.4.6**.
-2. Open a local project, choose Task register, edit a leaf percentage and leave the field or press Enter; accepted changes save automatically.
-3. Check Complete to save 100% and show Complete. Uncheck to save 0% and reopen percentage editing. Parent summaries calculate from children.
-4. Use Add task beside a milestone or Add subtask beside a task. Dates display month/day/year. The local controls work without sign-in.
-5. Live provider writes remain a separate unverified check when needed.
+1. Launch the existing Executive Assistant shortcut and confirm **0.4.7**.
+2. A selected predecessor finishing on 12/08/2026 permits a successor starting 12/08/2026 or later; 12/07/2026 remains invalid.
+3. Accepted changes save automatically. Existing milestone reporting-date limits still apply.
+4. Live provider writes remain a separate unverified check when needed.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -357,3 +353,14 @@ Milestone rows use mid-gray, task rows light gray and subtask rows white. A mile
 Version 0.4.6 source, tests, README and running log were published to private jp-jpi/ea-local main as e6ca80b00a28b8d7282ccb34bc104234126cb9e2. All sixteen changed blob IDs match the reviewed local index; the complete 42-file tree matches 8dd9b906dd4394c02295e6063145e5748c3ff63f. Upload verification detected a truncated source-content read before advancing main; rereading the canonical staged blob corrected it, and every final uploaded hash matched. Remote main, immutable development-log and interface readback, private visibility and local branch alignment were verified with prior history retained. This documentation follow-up records completed delivery.
 
 **Result:** 0.4.6 is installed at the stable executable path with verified shortcuts and runtime equality. All 66 tests pass. Native checks confirmed register percentages, Complete/reset, invalid-input rejection, parent rollups, contextual child creation, removed form progress, distinct hierarchy tones and American dates. No real project was modified, no live provider write was claimed and no release binary was uploaded.
+
+
+### December 14 2026 Inclusive dependency handoffs in 0.4.7
+
+**Request:** dependent items must be allowed to start on or after the predecessor finish date, including the same day.
+
+**Change:** shared FS_DEPENDENCY validation now rejects start < predecessor finish instead of start <= predecessor finish. The field message states the inclusive on-or-after requirement, with American display dates. Model guidance and README use the same rule. Existing hierarchy placement, ancestor/descendant dependency restrictions, cycles and containing-milestone date limits retain their existing behavior. A dependency predecessor is separate from the structural parent used for placement. No records or schema were migrated.
+
+**Verification:** all 68 tests passed. New tests cover same-day/later acceptance, earlier rejection, milestone reporting-date boundaries, same-day tasks and subtasks saving/reopening, and byte preservation after rejecting an earlier start. The calculated-summary navigation fixture now uses a genuinely earlier child date, so its original finding remains meaningful. Syntax and diff checks pass; the committed synthetic example is unchanged. No new native dependency-entry or live provider check is claimed.
+
+**Delivery:** the 0.4.7 folder build succeeded. Fourteen packaged source files and runtime metadata match. The installed 0.4.6 window was closed under the user’s standing test-project instruction after it prevented installation. Version 0.4.7 then installed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/archive equality and both existing shortcut targets were verified. No project files were edited during delivery. Source publication is pending.
