@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.1** | One Add Item form, no Number input, one fixed milestone reporting date, child date limits. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Previous verified head a997587. User's publication instruction remains in effect; 0.4.1 source/log publication follows final review. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.1 source and log published as [2f9fec2](https://github.com/jp-jpi/ea-local/commit/2f9fec262f71448ba3293d38e12e567b6b61319a). All 14 changed blob IDs and the complete tree matched the reviewed local index. Remote main, log readback, private visibility and local alignment verified. |
 | Desktop delivery | **0.4.1 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker identifies 0.4.1; Desktop/Start menu shortcuts point to that executable. User confirmed closing 0.4.0 before replacement. |
 | Build | 0.4.1 folder build succeeds | release/build-0.4.1/win-unpacked/Executive Assistant.exe. Ten packaged source files match exactly; runtime metadata matches; installed app.asar hash equals build. |
 | Project files | Schema 3 CSV with Reporting date | Milestones store one date; tasks/subtasks retain Start and Finish. Old registers migrate in memory, with original CSV/metadata backups on upgrade save. |
@@ -21,7 +21,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last confirmed in **0.2.1** | Sign-in, model discovery and read-only sample response were user-confirmed. New write tools have automated/mock coverage only. |
 | Existing user data | No real project upgraded or changed during this work | Synthetic example CSV remains unchanged; project conversion occurs only when the user saves. |
 
-**Immediate next action:** publish and verify the reviewed 0.4.1 source/log, then verify the Add Item form natively when desktop automation can reliably target the window.
+**Immediate next action:** verify the Add Item form natively when desktop automation can reliably target the window. The 0.4.1 source and installed application are complete; this follow-up records verified GitHub publication.
 
 ## Next verification steps
 
@@ -222,3 +222,9 @@ The first full run passed 46/47: the external-conflict test used task dates late
 **Native check:** an isolated source harness with synthetic project and a stubbed chooser was launched to inspect the actual form without editing user projects. Desktop activation failed with “foreground window did not report a process id”; after refresh that window was no longer present. No native form save/reopen success is claimed. Automated HTTP/filesystem checks establish application behavior; live provider writes remain unverified. No authentication or real project data was touched.
 
 **Next action:** publish source/README/log to private main under the existing user authorization, verify remote objects and local alignment, and preserve the remaining native/live verification gaps.
+
+### December 13 2026 Version 0.4.1 publication verified
+
+Published source, tests, README and running log to the existing private main branch as [2f9fec262f71448ba3293d38e12e567b6b61319a](https://github.com/jp-jpi/ea-local/commit/2f9fec262f71448ba3293d38e12e567b6b61319a), preserving parent a997587365a9d5ddd66717ebadc5abc3fc95bf32 without force. All 14 changed uploaded blob IDs and complete 35-file tree df7204d945704143aad6cbba79e37759d3fe0e91 matched the reviewed staged source. GitHub main and immutable development-log readback were verified; visibility remains private. Imported the exact GitHub commit object locally and aligned main/origin/main with a clean working tree. Secrets, registration data, user projects, isolated QA data, dependencies, caches and desktop runtimes remain excluded; the original example and its CSV validation hash are unchanged.
+
+This documentation follow-up records that completed publication. Version 0.4.1 remains installed at the same Apps path with the existing shortcuts. No application code changed after the passing 47-test run or successful build/install verification. Full native form/save/reopen and live provider writes remain open verification items. The final documentation commit is recorded in Git history.
