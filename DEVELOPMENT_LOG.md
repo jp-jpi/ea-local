@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 14 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.4.6** | Inline register progress and Complete, contextual child creation, three hierarchy row tones and American display dates. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.6 publication pending; prior published history preserved. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.6 source/log published as [e6ca80b](https://github.com/jp-jpi/ea-local/commit/e6ca80b00a28b8d7282ccb34bc104234126cb9e2). All sixteen changed blobs and the full 42-file tree match the reviewed index. Remote main, immutable log/interface readback, private visibility and local alignment verified. |
 | Desktop delivery | **0.4.6 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, build/archive equality and both shortcut targets verified. |
 | Build | 0.4.6 folder build succeeds | release/build-0.4.6/win-unpacked/Executive Assistant.exe. Fourteen packaged source files and runtime metadata match. |
 | Progress | Editable on leaf task/subtask rows | Percentages from 0 through 100, including decimals. Complete saves 100% and replaces the percentage; clearing Complete saves 0%. Milestone/task summaries still calculate from child work. |
@@ -24,7 +24,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed; model behavior remains covered with injected responses. |
 | Existing user data | Real project files untouched | QA used an isolated local profile and synthetic projects. Committed example unchanged. |
 
-**Immediate next action:** finish source publication, then use the existing Desktop shortcut and Task register to update progress.
+**Immediate next action:** open 0.4.6 using the existing Desktop shortcut and use Task register to update progress. The application is installed and its source is published.
 
 ## Next verification steps
 
@@ -350,3 +350,10 @@ Milestone rows use mid-gray, task rows light gray and subtask rows white. A mile
 **Native verification:** actual packaged 0.4.6 with an isolated profile and synthetic project. A subtask was changed to 37.5%, then Complete, then unchecked; CSV readback confirmed .375, 1 and 0 respectively, with parent rollups. Entering 101 produced the browser validation message and left saved progress unchanged. Add task selected Task and its milestone; Add subtask selected Subtask and its task. The form contained no progress input and the date fields showed mm/dd/yyyy. Register dates and all three row tones were observed. Final packaging was checked again after presentation cleanup; the Complete label appears once and hides the percentage. No account sign-in or live provider call was used.
 
 **Build and installation:** the 0.4.6 folder build succeeded. Fourteen packaged source files and runtime metadata match the reviewed source. Installation completed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe; the ready marker reports 0.4.6, installed app.asar matches the build and both Desktop/Start menu shortcuts target the installed executable. QA windows were closed. No real project files were edited or moved. Source publication is pending; binary releases remain deferred.
+
+
+### December 14 2026 Verified GitHub delivery of 0.4.6
+
+Version 0.4.6 source, tests, README and running log were published to private jp-jpi/ea-local main as e6ca80b00a28b8d7282ccb34bc104234126cb9e2. All sixteen changed blob IDs match the reviewed local index; the complete 42-file tree matches 8dd9b906dd4394c02295e6063145e5748c3ff63f. Upload verification detected a truncated source-content read before advancing main; rereading the canonical staged blob corrected it, and every final uploaded hash matched. Remote main, immutable development-log and interface readback, private visibility and local branch alignment were verified with prior history retained. This documentation follow-up records completed delivery.
+
+**Result:** 0.4.6 is installed at the stable executable path with verified shortcuts and runtime equality. All 66 tests pass. Native checks confirmed register percentages, Complete/reset, invalid-input rejection, parent rollups, contextual child creation, removed form progress, distinct hierarchy tones and American dates. No real project was modified, no live provider write was claimed and no release binary was uploaded.
