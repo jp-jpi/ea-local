@@ -63,3 +63,13 @@ test('stale findings and register-level issues lead to file controls without ope
   assert.equal(findingTarget(project, { taskId: 'REMOVED', rule: 'TITLE', field: 'title' }).view, 'files');
   assert.equal(findingTarget(project, { taskId: null, rule: 'REGISTER' }).view, 'files');
 });
+
+
+test('progress findings lead to register controls, including child progress for summaries', () => {
+  const project = getSample('baseline'); project.tasks[1].progress = null;
+  const finding = validateProject(project).findings.find(f => f.rule === 'PROGRESS');
+  const target = findingTarget(project, finding);
+  assert.equal(target.view, 'register'); assert.deepEqual(target.itemIds, ['T-01']); assert.equal(target.field, 'progress');
+  const summary = findingTarget(project, { taskId: 'M-01', field: 'progress', rule: 'PROGRESS' });
+  assert.equal(summary.view, 'register'); assert.equal(summary.field, 'progress'); assert.ok(summary.itemIds.some(id => id !== 'M-01'));
+});

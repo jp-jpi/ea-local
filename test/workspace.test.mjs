@@ -163,7 +163,7 @@ test('milestones require one real reporting date and retain it across saves and 
   const reopened = await new ProjectWorkspace().openFile(f.file('project'));
   assert.equal(reopened.project.tasks[0].reportingDate, '2027-01-10'); assert.equal(reopened.project.tasks[0].finish, '2027-01-10');
   assert.equal(reopened.result.chart.finish, '2027-01-10');
-  assert.match(await readFile(f.file('gantt'), 'utf8'), /reporting date 2027-01-10/);
+  assert.match(await readFile(f.file('gantt'), 'utf8'), /reporting date 01\/10\/2027/);
 });
 
 test('tasks and subtasks cannot exceed the milestone date, including moves and deadline edits', async t => {
@@ -196,4 +196,19 @@ test('version 2 registers carry forward existing dates in memory and preserve bo
   assert.ok(bytes.includes(csv)); assert.ok(bytes.includes(json));
   const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.equal(reopened.project.tasks[0].reportingDate, '2027-01-10'); assert.equal(reopened.dirty, false); assert.equal(reopened.needsUpgrade, false); assert.equal(reopened.project.tasks[1].owner, 'Updated owner');
   assert.equal(JSON.parse(await readFile(f.file('project'), 'utf8')).schemaVersion, 3);
+});
+
+
+test('register progress patches persist percentages, completion and reset without changing other fields', async t => {
+  const f = await fixture(t); await f.workspace.saveTask('create', milestone); await f.workspace.saveTask('create', task);
+  await f.workspace.saveTask('create', { ...task, id: 'S-1', type: 'subtask', parentId: task.id });
+  for (const progress of [.375, 1, 0]) {
+    const saved = await f.workspace.saveTask('update', { id: 'S-1', progress }, f.workspace.revision);
+    const rows = parseCsv(await readFile(f.file('register'), 'utf8')), subtask = rows.find(t => t.id === 'S-1');
+    assert.equal(subtask.progress, progress); assert.equal(subtask.title, task.title); assert.equal(subtask.start, task.start); assert.equal(saved.project.tasks[0].progress, progress); assert.equal(saved.project.tasks[1].progress, progress);
+    const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.equal(reopened.project.tasks.find(t => t.id === 'S-1').progress, progress);
+  }
+  const before = await readFile(f.file('register'));
+  await assert.rejects(f.workspace.saveTask('update', { id: 'S-1', progress: 1.01 }), e => Boolean(e.fields.progress));
+  assert.deepEqual(await readFile(f.file('register')), before);
 });

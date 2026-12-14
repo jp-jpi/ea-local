@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 
 // Preserve the existing account-registration folder across the display-name change.
 app.setName('EA Local');
+app.commandLine.appendSwitch('lang', 'en-US');
 app.setAppUserModelId('local.ea.prototype');
 if (process.env.EA_LOCAL_DATA_DIR) app.setPath('userData', path.resolve(process.env.EA_LOCAL_DATA_DIR));
 const singleInstance = app.requestSingleInstanceLock();

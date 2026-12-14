@@ -1,5 +1,6 @@
 import { ganttSvg } from '/gantt.mjs';
 import { hierarchyProject, dependencyChoices, scopeChoices, descendantIds, milestoneFor, dateValue } from '/hierarchy.mjs';
+import { formatDate, formatTimestamp } from '/date-format.mjs';
 import { taskChangeErrors } from '/project.mjs';
 import { EDITOR_FIELDS, findingTarget } from '/finding-navigation.mjs';
 const $ = id => document.getElementById(id);
@@ -38,7 +39,7 @@ function updateControls() {
   for (const button of document.querySelectorAll('[data-file-action]')) button.disabled = busy || !session?.fileToolsAvailable;
   for (const button of document.querySelectorAll('[data-workspace-action]')) button.disabled = busy || !isWorkspace();
   for (const button of document.querySelectorAll('[data-finding-action]')) button.disabled = busy;
-  $('registerHint').textContent = isWorkspace() ? 'Milestones → tasks → subtasks. Changes save automatically.' : 'Sample hierarchy · read-only';
+  $('registerHint').textContent = isWorkspace() ? 'Edit progress here. Parent progress calculates from child items. Changes save automatically.' : 'Sample hierarchy · read-only';
   $('saveState').textContent = saving ? 'Saving…' : isWorkspace() ? `Saved automatically${workspace.savedAt ? ` · ${new Date(workspace.savedAt).toLocaleTimeString()}` : ''}` : 'Read-only sample';
   for (const button of document.querySelectorAll('[data-project-id]')) button.disabled = busy || button.dataset.available !== 'true';
   $('retryFileUpdates').classList.toggle('hidden', !workspace?.artifactError);
@@ -60,7 +61,7 @@ function applyProjectLibrary(value) {
     const row = document.createElement('li'), button = document.createElement('button'), name = document.createElement('strong'), location = document.createElement('small'), status = document.createElement('span');
     button.type = 'button'; button.className = 'saved-project'; button.dataset.projectId = entry.id; button.dataset.available = String(entry.available);
     name.textContent = entry.name; location.textContent = entry.folder; location.title = entry.folder;
-    status.textContent = !entry.available ? 'Unavailable — use Add existing project if its files moved' : entry.current ? 'Current project' : `Last opened ${new Date(entry.lastOpenedAt).toLocaleString()}`;
+    status.textContent = !entry.available ? 'Unavailable — use Add existing project if its files moved' : entry.current ? 'Current project' : `Last opened ${formatTimestamp(entry.lastOpenedAt)}`;
     button.setAttribute('aria-label', `Open ${entry.name}${entry.current ? ', current project' : ''}${entry.available ? '' : ', unavailable'}`);
     button.classList.toggle('current-project', entry.current); button.append(name, location, status); row.append(button); $('projectList').append(row);
     button.addEventListener('click', async () => {
@@ -117,14 +118,20 @@ function renderProject(result, source = 'local_preview') {
     const tr = document.createElement('tr'), title = document.createElement('td'), number = document.createElement('small'); number.textContent = `${task.number} · ${task.type}`;
     tr.dataset.taskId = String(task.id ?? ''); tr.tabIndex = -1; title.dataset.fields = 'title type parentId id';
     title.style.paddingLeft = `${15 + (task.depth || 0) * 18}px`; title.append(number, document.createTextNode(task.title)); tr.append(title);
-    tr.classList.toggle('summary-row', Boolean(task.isSummary));
+    tr.classList.add(`item-${task.type}`); tr.classList.toggle('summary-row', Boolean(task.isSummary));
     const byId = new Map((selectedProject?.tasks ?? []).map(t => [t.id, t]));
     const dependencies = task.dependsOn.map(id => { const item = byId.get(id); return item ? `${item.number} ${item.title}` : 'Missing predecessor'; }).join('; ');
-    const cells = [task.owner || 'Unassigned', task.type === 'milestone' ? '—' : task.start || (task.isSummary ? 'From children' : 'Unknown'), task.type === 'milestone' ? `${task.reportingDate || 'Unknown'} · reporting` : task.finish || (task.isSummary ? 'From children' : 'Unknown'), typeof task.progress === 'number' ? `${Math.round(task.progress * 100)}%${task.isSummary ? ' · rollup' : ''}` : 'Unknown', dependencies || '—'];
-    cells.forEach((value, i) => { const td = document.createElement('td'); td.textContent = value; td.dataset.fields = ['owner', 'start', 'finish reportingDate', 'progress', 'dependsOn'][i]; tr.append(td); });
+    const cells = [task.owner || 'Unassigned', task.type === 'milestone' ? '—' : task.start ? formatDate(task.start) : task.isSummary ? 'From children' : 'Unknown', task.type === 'milestone' ? `${formatDate(task.reportingDate)} · reporting` : task.finish ? formatDate(task.finish) : task.isSummary ? 'From children' : 'Unknown'];
+    cells.forEach((value, i) => { const td = document.createElement('td'); td.textContent = value; td.dataset.fields = ['owner', 'start', 'finish reportingDate'][i]; tr.append(td); });
+    tr.append(progressCell(task));
+    const dependencyCell = document.createElement('td'); dependencyCell.textContent = dependencies || '—'; dependencyCell.dataset.fields = 'dependsOn'; tr.append(dependencyCell);
     const actions = document.createElement('td');
     if (isWorkspace()) {
       const edit = document.createElement('button'); edit.className = 'text-button'; edit.textContent = 'Edit'; edit.setAttribute('aria-label', `Edit ${task.number}: ${task.title}`); edit.dataset.workspaceAction = ''; edit.addEventListener('click', () => openTaskEditor(task)); actions.append(edit);
+      actions.className = 'item-actions';
+      if (['milestone', 'task'].includes(task.type)) {
+        const level = task.type === 'milestone' ? 'task' : 'subtask', add = document.createElement('button'); add.type = 'button'; add.className = 'text-button'; add.textContent = `Add ${level}`; add.dataset.workspaceAction = ''; add.setAttribute('aria-label', `Add ${level} within ${task.number}: ${task.title}`); add.addEventListener('click', () => openTaskEditor(null, { level, parentId: task.id })); actions.append(add);
+      }
     }
     tr.append(actions); $('taskRows').append(tr);
   }
@@ -148,6 +155,40 @@ function renderProject(result, source = 'local_preview') {
     item.append(icon, p, action); $('findings').append(item);
   }
   updateControls();
+}
+function progressCell(task) {
+  const cell = document.createElement('td'); cell.dataset.fields = 'progress';
+  const label = task.progress === 1 ? 'Complete' : typeof task.progress === 'number' ? `${Math.round(task.progress * 100)}%` : 'Unknown';
+  if (!isWorkspace() || task.isSummary) {
+    cell.textContent = label;
+    if (task.isSummary) { const note = document.createElement('small'); note.textContent = 'From child items'; cell.append(note); }
+    return cell;
+  }
+  const form = document.createElement('form'), percentage = document.createElement('label'), input = document.createElement('input'), suffix = document.createElement('span'), completeLabel = document.createElement('label'), checkbox = document.createElement('input'), error = document.createElement('span');
+  form.className = 'register-progress'; percentage.className = 'progress-percentage'; input.type = 'number'; input.min = '0'; input.max = '100'; input.step = 'any'; input.required = true; input.value = typeof task.progress === 'number' ? Number((task.progress * 100).toFixed(6)) : ''; input.dataset.progressInput = ''; input.dataset.workspaceAction = ''; input.setAttribute('aria-label', `Progress percentage for ${task.number}: ${task.title}`);
+  suffix.textContent = '%'; percentage.append(input, suffix); completeLabel.className = 'complete-toggle'; checkbox.type = 'checkbox'; checkbox.checked = task.progress === 1; checkbox.dataset.workspaceAction = ''; checkbox.setAttribute('aria-label', `Complete ${task.number}: ${task.title}`); completeLabel.append(checkbox, document.createTextNode('Complete')); percentage.hidden = checkbox.checked;
+  error.className = 'progress-error'; error.id = `progress-error-${task.id}`; error.setAttribute('role', 'alert'); input.setAttribute('aria-describedby', error.id); cell.append(form, error); form.append(percentage, completeLabel);
+  let timer; const projectFile = workspace.files.project, revision = workspace.revision;
+  async function save(progress) {
+    clearTimeout(timer);
+    if (!cell.isConnected || workspace?.files.project !== projectFile) return;
+    if (busy) { error.textContent = 'Another change is saving. Try this progress change again.'; return; }
+    if (progress === task.progress) return;
+    const retainFocus = form.contains(document.activeElement);
+    try {
+      const result = await workspaceAction('save-task', { mode: 'update', expectedRevision: revision, task: { id: task.id, progress } }, { message: 'Progress saved automatically.' });
+      if (result?.workspace && retainFocus) { const row = [...$('taskRows').children].find(row => row.dataset.taskId === task.id); row?.querySelector(progress === 1 ? 'input[type=checkbox]' : '[data-progress-input]')?.focus({ preventScroll: true }); }
+    } catch (failure) {
+      checkbox.checked = task.progress === 1; percentage.hidden = checkbox.checked; error.textContent = failure.fields?.progress || failure.message; input.setAttribute('aria-invalid', 'true');
+    }
+  }
+  function saveNumber() { if (!input.reportValidity()) return; save(Number(input.value) / 100); }
+  input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); error.textContent = ''; });
+  // Allow a checkbox click to supersede a number blur in the same interaction.
+  input.addEventListener('change', () => { clearTimeout(timer); timer = setTimeout(saveNumber, 180); });
+  form.addEventListener('submit', event => { event.preventDefault(); clearTimeout(timer); saveNumber(); });
+  checkbox.addEventListener('change', () => { clearTimeout(timer); save(checkbox.checked ? 1 : 0); });
+  return cell;
 }
 async function preview() {
   const body = await api(`/api/project?sample=${encodeURIComponent(selectedSource)}`); selectedProject = body.sample;
@@ -210,8 +251,10 @@ function navigateFinding(finding) {
   }
   $('registerFindingMessage').textContent = `${message}${editable ? '' : ' This sample is read-only. Create or open a local project to make changes.'}`;
   $('registerFindingContext').className = `finding-context ${finding.severity}`;
-  $('findingCsvActions').classList.toggle('hidden', !editable || target.view !== 'register');
-  if (row) revealControl(row); else if (target.view === 'files') revealControl($('projectMenu')); else revealControl($('registerFindingContext'));
+  $('findingCsvActions').classList.toggle('hidden', !editable || target.field !== 'id');
+  const progress = target.field === 'progress' && editable ? row?.querySelector('[data-progress-input]') : null;
+  if (progress) { progress.classList.add(finding.severity === 'warning' ? 'finding-field-warning' : 'finding-field-error'); if (finding.severity === 'error') progress.setAttribute('aria-invalid', 'true'); row.querySelector('.progress-error').textContent = finding.message; revealControl(progress); }
+  else if (row) revealControl(row); else if (target.view === 'files') revealControl($('projectMenu')); else revealControl($('registerFindingContext'));
 }
 function showTaskErrors(fields, summary = 'Correct the highlighted fields.') {
   clearTaskErrors(); let first;
@@ -225,7 +268,7 @@ function showTaskErrors(fields, summary = 'Correct the highlighted fields.') {
 function taskCandidate() {
   let id = editingTask || 'R-PREVIEW'; while (!editingTask && workspace.project.tasks.some(t => t.id === id)) id += '-NEW';
   return { id, title: $('taskTitle').value.trim(), owner: $('taskOwner').value.trim(), type: $('taskType').value, parentId: $('taskType').value === 'milestone' ? null : $('taskParent').value || null,
-    reportingDate: $('taskType').value === 'milestone' ? $('taskReportingDate').value : '', start: $('taskType').value === 'milestone' ? '' : $('taskStart').value, finish: $('taskType').value === 'milestone' ? '' : $('taskFinish').value, progress: $('taskProgress').value === '' ? null : Number($('taskProgress').value) / 100, dependsOn: [...selectedDependencies] };
+    reportingDate: $('taskType').value === 'milestone' ? $('taskReportingDate').value : '', start: $('taskType').value === 'milestone' ? '' : $('taskStart').value, finish: $('taskType').value === 'milestone' ? '' : $('taskFinish').value, progress: editingTask ? workspace.project.tasks.find(task => task.id === editingTask).progress : 0, dependsOn: [...selectedDependencies] };
 }
 function editorProject() {
   const item = taskCandidate(), tasks = workspace.project.tasks.map(t => t.id === item.id ? item : t); if (!editingTask) tasks.push(item);
@@ -255,15 +298,15 @@ function refreshTaskContext(parentId = $('taskParent').value) {
   $('taskReportingDateField').classList.toggle('hidden', type !== 'milestone');
   $('taskReportingDate').disabled = type !== 'milestone'; $('taskReportingDate').required = type === 'milestone';
   $('taskStartField').classList.toggle('hidden', type === 'milestone'); $('taskFinishField').classList.toggle('hidden', type === 'milestone');
-  for (const id of ['taskStart', 'taskFinish', 'taskProgress']) { $(id).disabled = summary; $(id).required = !summary; }
-  if (summary) { $('taskStart').value = type === 'milestone' ? '' : item.start; $('taskFinish').value = type === 'milestone' ? '' : item.finish; $('taskProgress').value = Number((item.progress * 100).toFixed(6)); }
+  for (const id of ['taskStart', 'taskFinish']) { $(id).disabled = summary; $(id).required = !summary; }
+  if (summary) { $('taskStart').value = type === 'milestone' ? '' : item.start; $('taskFinish').value = type === 'milestone' ? '' : item.finish; }
   $('summaryHelp').classList.toggle('hidden', !summary);
   $('summaryHelp').textContent = type === 'milestone' ? 'Progress is calculated from the tasks and subtasks within this milestone.' : 'Dates and progress are calculated from the subtasks.';
   const milestone = type === 'milestone' ? null : milestoneFor(workspace.project.tasks, taskCandidate());
   const deadline = dateValue(milestone?.reportingDate) !== null ? milestone.reportingDate : '';
   for (const id of ['taskStart', 'taskFinish']) { if (deadline) $(id).max = deadline; else $(id).removeAttribute('max'); }
   $('milestoneDateHelp').classList.toggle('hidden', type === 'milestone');
-  $('milestoneDateHelp').textContent = deadline ? `Start and finish must be on or before ${milestone.number} ${milestone.title} reporting date: ${deadline}.` : 'Choose a parent whose milestone has a reporting date before saving this item.';
+  $('milestoneDateHelp').textContent = deadline ? `Start and finish must be on or before ${milestone.number} ${milestone.title} reporting date: ${formatDate(deadline)}.` : 'Choose a parent whose milestone has a reporting date before saving this item.';
   $('dependencyScope').replaceChildren(...scopeChoices(workspace.project, taskCandidate()).map(s => new Option(s.label, s.id)));
   renderDependencies();
 }
@@ -275,7 +318,6 @@ function openTaskEditor(task = null, { level, parentId } = {}) {
   $('taskDialogTitle').textContent = task ? `Edit ${task.type} ${task.number}` : 'Add Item';
   $('taskTitle').value = task?.title || ''; $('taskOwner').value = task?.owner || '';
   $('taskType').value = task?.type || level || (workspace.project.tasks.some(t => t.type === 'milestone') ? 'task' : 'milestone'); $('taskReportingDate').value = task?.reportingDate || ''; $('taskStart').value = task?.type === 'milestone' ? '' : task?.start || ''; $('taskFinish').value = task?.type === 'milestone' ? '' : task?.finish || '';
-  $('taskProgress').value = task && task.progress === null ? '' : Number(((task?.progress || 0) * 100).toFixed(6));
   $('taskSaveHelp').textContent = 'Valid changes save automatically when you finish this item.';
   $('applyTask').textContent = task ? 'Done' : 'Add item';
   refreshTaskContext(task?.parentId || parentId || null);

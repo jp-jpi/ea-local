@@ -283,7 +283,7 @@ test('desktop file workflow works signed out and opens only the managed project 
   const invalid = await h.request('/api/workspace/save-task', { mode: 'create', task: { title: 'Bad task', owner: '', type: 'task', parentId, start: '2027-01-05', finish: '2027-01-04', progress: 0, dependsOn: [] } });
   assert.equal(invalid.status, 422); assert.match((await invalid.json()).fields.finish, /Finish/);
   const late = await h.request('/api/workspace/save-task', { mode: 'create', task: { title: 'Late task', owner: '', type: 'task', parentId, start: '2027-01-05', finish: '2027-01-06', progress: 0, dependsOn: [] } });
-  assert.equal(late.status, 422); assert.match((await late.json()).fields.finish, /reporting date 2027-01-05/);
+  assert.equal(late.status, 422); assert.match((await late.json()).fields.finish, /reporting date 01\/05\/2027/);
   const saved = await (await h.request('/api/workspace/save-task', { mode: 'create', expectedRevision: goal.workspace.revision, task: { title: 'Offline task', owner: 'Sample owner', start: '2027-01-04', finish: '2027-01-05', progress: .5, type: 'task', parentId, dependsOn: [] } })).json();
   assert.equal(saved.workspace.dirty, false);
   assert.match(await readFile(saved.workspace.files.register, 'utf8'), /Offline task/);

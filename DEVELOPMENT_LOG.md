@@ -2,34 +2,37 @@
 
 EA Local is a Windows desktop executive assistant prototype with optional ChatGPT assistance and ordinary local project files. This file is the running development record for the application in this folder. It records changes, decisions, verification, unresolved issues, and the next action needed to resume work.
 
-Created: **2026-12-03**. Last updated: **2026-12-13**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
+Created: **2026-12-03**. Last updated: **2026-12-14**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
 
 This local application log is separate from the EA governance Development Log and Backlog in Google Drive. Creating this file does not update those records. The example task register contains synthetic demonstration tasks and does not track application development.
 
 ## Current status
 
-| Area | State as of December 13 2026 | Evidence or qualification |
+| Area | State as of December 14 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.5** | Persistent saved-project list, direct project selection and automatic last-project restoration. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.5 source/log published as [ad3d009](https://github.com/jp-jpi/ea-local/commit/ad3d009f519e478810240df3093dad7c071d34d8). All thirteen changed blobs and the complete 40-file tree match the reviewed index. Remote main, immutable log readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.5 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed app.asar matches the build; ready marker and both shortcut targets verified. |
-| Build | 0.4.5 folder build succeeds | release/build-0.4.5/win-unpacked/Executive Assistant.exe. Thirteen packaged source files and runtime metadata match; packaged app passed project selection and full restart checks. |
-| AI visibility | AI → Show AI features | Unchecked hides chat, connection/model controls, usage link and AI source badge; workspace uses the available width. Showing restores current in-memory chat/connection. |
-| View preference | Saved locally and remembered | ui-settings.json under the Electron user-data folder. Tested hidden mode across page reload and full app restart in an isolated profile. |
-| Project behavior | Last loaded local project returns automatically | Projects lists named saved entries; choosing one avoids the file chooser. Older projects need Add existing project once. Autosave and project data format retained. |
-| Automated verification | **62/62 tests pass on December 13** | JavaScript/preload syntax and all 209 literal UI references also pass. |
-| Native verification | Actual 0.4.5 packaged executable passed project-list and restart checks | Beta restored at startup; Alpha selected from the list; full close/restart restored Alpha. Isolated profile with synthetic projects; no sign-in. |
-| Live provider verification | Last user-confirmed in **0.2.1** | Project-list model tools have injected-tool/HTTP coverage; no new live provider run claimed. |
-| Existing user data | Project files untouched | Only synthetic projects were used for QA. The running 0.4.4 instance has no active real workspace to carry over. Committed example unchanged. |
+| Application source | Version **0.4.6** | Inline register progress and Complete, contextual child creation, three hierarchy row tones and American display dates. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.6 publication pending; prior published history preserved. |
+| Desktop delivery | **0.4.6 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, build/archive equality and both shortcut targets verified. |
+| Build | 0.4.6 folder build succeeds | release/build-0.4.6/win-unpacked/Executive Assistant.exe. Fourteen packaged source files and runtime metadata match. |
+| Progress | Editable on leaf task/subtask rows | Percentages from 0 through 100, including decimals. Complete saves 100% and replaces the percentage; clearing Complete saves 0%. Milestone/task summaries still calculate from child work. |
+| Hierarchy controls | Add task on milestones; Add subtask on tasks | Buttons beside Edit preselect the correct level and parent. Mid-gray milestone rows, light-gray task rows, white subtask rows. |
+| Dates | MM/DD/YYYY presentation | Register, date pickers, findings, Gantt date range/tooltips and project-list timestamps. Stored CSV/JSON dates retain YYYY-MM-DD. |
+| Project behavior | Autosave, saved-project list and last-project restore retained | Progress saves use the existing validated partial update and revision/conflict handling. New work defaults to 0%; editing details preserves progress. |
+| AI visibility | Existing native checkbox and local preference retained | No change to connection or visibility behavior. |
+| Automated verification | **66/66 tests pass on December 14** | JavaScript/preload syntax and all 206 literal UI references pass. New persistence, progress-finding and date-format cases pass. |
+| Native verification | Actual packaged executable tested with synthetic data | 37.5% written to CSV; Complete wrote 100%, clearing wrote 0%; 101% rejected without changing CSV. Parent rollups, contextual form level/parent, removed progress field, US date fields and hierarchy tones observed. |
+| Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed; model behavior remains covered with injected responses. |
+| Existing user data | Real project files untouched | QA used an isolated local profile and synthetic projects. Committed example unchanged. |
 
-**Immediate next action:** use the existing Desktop shortcut to open 0.4.5. Add an older project once through Projects → Add existing project; subsequent selections and launches use the saved list. The update is installed and its source is published.
+**Immediate next action:** finish source publication, then use the existing Desktop shortcut and Task register to update progress.
 
 ## Next verification steps
 
-1. Launch the existing Executive Assistant shortcut after updating and confirm **0.4.5**.
-2. Use **Projects → Add existing project…** once for a project from an earlier version, or **New project**. It then appears in the saved list.
-3. Close and reopen the app: the last loaded project should return. Use **Projects** to select another named entry without browsing. These paths passed packaged-app checks with synthetic projects.
-4. Separately verify requested AI record changes against a live connected account when needed. Project selection and restoration do not require sign-in.
+1. Launch the existing Executive Assistant shortcut after updating and confirm **0.4.6**.
+2. Open a local project, choose Task register, edit a leaf percentage and leave the field or press Enter; accepted changes save automatically.
+3. Check Complete to save 100% and show Complete. Uncheck to save 0% and reopen percentage editing. Parent summaries calculate from children.
+4. Use Add task beside a milestone or Add subtask beside a task. Dates display month/day/year. The local controls work without sign-in.
+5. Live provider writes remain a separate unverified check when needed.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -332,3 +335,18 @@ The user confirmed the installed app was closed. The user also authorized closin
 The reviewed source, tests, README and running log were published to private jp-jpi/ea-local main as ad3d009f519e478810240df3093dad7c071d34d8. All thirteen uploaded changed blob IDs matched the reviewed local index. The full 40-file Git tree matched 0ee9095d37abaac0893d7b083cb3202a84c9aebd. Remote main, immutable log readback and private visibility were verified. Local main and origin/main were aligned to that exact commit with prior history preserved. This documentation follow-up records the completed installation and publication. Native restore/selection checks used synthetic projects; live model/provider writes remain unverified. No release binary was uploaded.
 
 **Result:** 0.4.5 is installed at the stable location and source is published. Use the existing shortcut; older projects need one-time Add existing project, then appear in the saved list and reopen automatically when last selected.
+
+
+### December 14 2026 Register progress, hierarchy controls and American dates in 0.4.6
+
+**Request:** edit percentages in the task register, add a Complete checkbox that saves 100% and shows Complete, remove progress from Add Item, restore child-creation buttons beside Edit, distinguish all three row levels with gray/white shading, and present dates in month/day/year order.
+
+**Changes:** register leaf tasks/subtasks have a validated numeric progress field (0 through 100, decimals accepted) that saves on Enter or leaving the field. Complete writes progress=1 through the existing validated partial-update endpoint and replaces the number with the checked Complete label. Clearing it writes 0 and reopens the percentage field. Milestones and tasks containing subtasks retain calendar-day-weighted child rollups and show Complete when those children reach 100%; no bulk child edits or independent parent progress were introduced. Writes retain revision/external-edit checks, automatic CSV/Gantt/validation updates, backups and visible failures. The Add Item/Edit form has no progress field; new work starts at 0 and detail edits retain existing progress. Progress findings lead to the register field, including child work for summaries.
+
+Milestone rows use mid-gray, task rows light gray and subtask rows white. A milestone has Add task beside Edit; a task has Add subtask. Each preselects the correct level and parent. A shared date formatter displays MM/DD/YYYY in the register, findings, milestone date help, Gantt date range/descriptions/tooltips and project-list timestamps. The desktop renderer requests en-US and date pickers show mm/dd/yyyy. Stored CSV/JSON dates retain YYYY-MM-DD; numeric progress remains the source for completion. No project schema migration is needed.
+
+**Automated verification:** all 66 tests passed. New checks cover decimal progress, completion/reset persistence and reload, parent rollups, invalid percentage preservation, progress-finding navigation, leap-day/year-boundary date formatting and Gantt date presentation. Existing date-message assertions were updated to the requested display format. JavaScript/preload syntax and all 206 literal UI references pass. The committed synthetic example bytes are unchanged.
+
+**Native verification:** actual packaged 0.4.6 with an isolated profile and synthetic project. A subtask was changed to 37.5%, then Complete, then unchecked; CSV readback confirmed .375, 1 and 0 respectively, with parent rollups. Entering 101 produced the browser validation message and left saved progress unchanged. Add task selected Task and its milestone; Add subtask selected Subtask and its task. The form contained no progress input and the date fields showed mm/dd/yyyy. Register dates and all three row tones were observed. Final packaging was checked again after presentation cleanup; the Complete label appears once and hides the percentage. No account sign-in or live provider call was used.
+
+**Build and installation:** the 0.4.6 folder build succeeded. Fourteen packaged source files and runtime metadata match the reviewed source. Installation completed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe; the ready marker reports 0.4.6, installed app.asar matches the build and both Desktop/Start menu shortcuts target the installed executable. QA windows were closed. No real project files were edited or moved. Source publication is pending; binary releases remain deferred.

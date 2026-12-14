@@ -57,7 +57,7 @@ export async function createApplication({ provider = new OpenAIProvider(), dataD
   const files = new Map();
   for (const [url, file, type] of [['/', 'index.html', 'text/html'], ['/app.js', 'app.js', 'text/javascript'], ['/styles.css', 'styles.css', 'text/css']])
     files.set(url, { body: await readFile(path.join(ROOT, 'public', file)), type });
-  for (const file of ['gantt.mjs', 'hierarchy.mjs', 'project.mjs', 'finding-navigation.mjs']) files.set(`/${file}`, { body: await readFile(path.join(ROOT, 'lib', file)), type: 'text/javascript' });
+  for (const file of ['gantt.mjs', 'hierarchy.mjs', 'project.mjs', 'finding-navigation.mjs', 'date-format.mjs']) files.set(`/${file}`, { body: await readFile(path.join(ROOT, 'lib', file)), type: 'text/javascript' });
   const availableTools = projectToolDefinitions(Boolean(projectAccess));
   const sessions = new Map();
   const pendingDesktopAuth = new Map();
@@ -91,7 +91,7 @@ export async function createApplication({ provider = new OpenAIProvider(), dataD
     try {
       if (req.headers.host !== new URL(origin).host) throw new AppError('Use the exact 127.0.0.1 address printed by the server.', 403, 'host_invalid');
       const url = new URL(req.url, origin);
-      if (req.method === 'GET' && url.pathname === '/health') return json(res, 200, { status: 'ok', app: 'Executive Assistant', version: '0.4.5' });
+      if (req.method === 'GET' && url.pathname === '/health') return json(res, 200, { status: 'ok', app: 'Executive Assistant', version: '0.4.6' });
       if (req.method === 'GET' && files.has(url.pathname)) {
         const file = files.get(url.pathname);
         res.writeHead(200, { 'content-type': `${file.type}; charset=utf-8` }); return res.end(file.body);
