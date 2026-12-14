@@ -7,6 +7,18 @@ let session, workspace, selectedProject, busy = false, controller, currentTab = 
 let selectedDependencies = new Set();
 let selectedSource = 'baseline', saving = false;
 const fieldIds = EDITOR_FIELDS;
+function applyAIVisibility(visible) {
+  if (typeof visible !== 'boolean') return;
+  const active = document.activeElement;
+  const moveFocus = !visible && active?.closest('[data-ai-feature]');
+  if (!visible && $('planDialog').open) $('planDialog').close();
+  document.body.classList.toggle('ai-hidden', !visible);
+  if (moveFocus) $('projectMenu').focus();
+}
+if (window.eaDesktop) {
+  window.eaDesktop.onAIVisibilityChange(applyAIVisibility);
+  window.eaDesktop.getAIVisibility().then(applyAIVisibility).catch(() => {});
+}
 for (const id of Object.values(fieldIds)) {
   const error = document.createElement('span'); error.id = `${id}Error`; error.className = 'field-error'; error.setAttribute('aria-live', 'polite');
   $(id).after(error); $(id).setAttribute('aria-describedby', error.id);

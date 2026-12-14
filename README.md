@@ -1,4 +1,4 @@
-# Executive Assistant (EA Local) 0.4.3
+# Executive Assistant (EA Local) 0.4.4
 
 A portable Windows desktop application for ordinary local project files, task registers, validation, Gantt views, and optional ChatGPT assistance. End users do not need Node.js, a terminal, or an API key.
 
@@ -18,7 +18,7 @@ Update `DEVELOPMENT_LOG.md` with material development work and commit it with th
 
 On the development machine, use the **Executive Assistant** Desktop or Start menu shortcut. The installed executable is **`C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe`**. The app's File menu also includes **Open application folder**. Project files stay in the folder chosen by the user.
 
-For a new source checkout, build with `scripts/build-desktop.ps1 -FolderOnly`, then run `scripts/install-local.ps1`. It copies the complete runtime to the current user's `Apps\Executive Assistant` folder and creates the two shortcuts. Save and close the installed app before updating. Build output is versioned by folder: **`release/build-0.4.3/win-unpacked/Executive Assistant.exe`**. Keep all runtime files together when copying this folder. A single-file 0.4.3 portable build has not been produced; older 0.2.1 executables and 0.3.0 ZIPs do not include these changes.
+For a new source checkout, build with `scripts/build-desktop.ps1 -FolderOnly`, then run `scripts/install-local.ps1`. It copies the complete runtime to the current user's `Apps\Executive Assistant` folder and creates the two shortcuts. Save and close the installed app before updating. Build output is versioned by folder: **`release/build-0.4.4/win-unpacked/Executive Assistant.exe`**. Keep all runtime files together when copying this folder. A single-file 0.4.4 portable build has not been produced; older 0.2.1 executables and 0.3.0 ZIPs do not include these changes.
 
 Close the older **EA Local** window before launching the new shortcut: a second launch can focus an already running instance. The application keeps the existing `EA Local` account-registration location for compatibility. Projects are reopened explicitly; no user project is moved during installation.
 
@@ -72,6 +72,8 @@ This version supports up to 500 items, including containers, and managed files u
 
 ## AI workflow
 
+The native menu bar includes **AI → Show AI features**. Uncheck it to hide the chat, connection/model controls, usage link and AI-specific result badge; the project workspace expands into the available width. Check it to restore the same chat and connection. This controls visibility. The checked state is saved locally in `%APPDATA%\EA Local\ui-settings.json` and survives page reloads and application restarts. Local project controls remain available in either layout.
+
 **Continue with ChatGPT** opens the system browser. Complete sign-in and consent there; the connection result returns to the desktop window. Select a model returned for the connected account. Existing chat history, memories, and connected apps are not imported. Restarting clears in-memory credentials and chat and requires reconnecting.
 
 Examples with a real project selected:
@@ -123,6 +125,6 @@ For optional browser development, `node server.mjs` serves `http://127.0.0.1:145
 
 The test suite uses synthetic data and injected model responses. It covers OAuth/security checks, stream completion, hierarchy/rollups, weekend dates, entry validation, dependency scopes/cycles, immediate CSV saves, legacy migration/backups, external-edit conflicts, automatic persistence for all mutation paths, fixed file targets, and shared AI/UI project operations.
 
-Verified on December 13, 2026: **all 55 tests pass**, including immediate UI/legacy API/model add/update/remove persistence, migration on an accepted change, file backups/conflicts, and persistence when the following model response fails. JavaScript syntax and 201 literal interface references pass; the old selector and Save project / Reload files control IDs are absent. The final 0.4.3 folder build succeeds; eleven packaged source files and runtime metadata match current source, and installed app.asar equals the build. Both shortcut targets were verified. In an isolated Electron source harness with synthetic data and a stubbed chooser, the Projects menu switched to a read-only sample and back, Done saved an owner edit to CSV and cleared its warning, and the window closed without a project-save prompt. Live provider writes remain unverified; model behavior has mock/HTTP coverage.
+Verified on December 13, 2026: **all 55 existing tests pass**, and JavaScript/preload syntax plus 204 literal UI references pass. The 0.4.4 folder build succeeds; twelve packaged source files match exactly, runtime metadata matches, and installed app.asar equals the build. Both shortcut targets were verified. In the actual packaged executable with an isolated test profile, native AI → Show AI features hid the chat/usage controls and expanded the project layout. Showing them restored an unsent test prompt. Hidden mode survived both Ctrl+R and a full close/restart; the test-profile JSON stored aiFeaturesVisible=false. No account sign-in or real project was used. Prior native menu/Done autosave checks remain historical; live provider writes remain unverified.
 
-Source locations: `desktop/main.cjs` for the native window/dialogs, `server.mjs` for HTTP/chat orchestration, `lib/workspace.mjs` for project files, `lib/hierarchy.mjs` for numbering/rollups/scopes, `lib/tools.mjs` for model tools, `lib/project.mjs` for validation/samples, `lib/finding-navigation.mjs` for finding destinations, `lib/gantt.mjs` for shared/export chart rendering, and `public/` for the interface.
+Source locations: `desktop/main.cjs` for the native window/dialogs/menu, `desktop/preload.cjs` for the narrow view-preference bridge, `server.mjs` for HTTP/chat orchestration, `lib/workspace.mjs` for project files, `lib/hierarchy.mjs` for numbering/rollups/scopes, `lib/tools.mjs` for model tools, `lib/project.mjs` for validation/samples, `lib/finding-navigation.mjs` for finding destinations, `lib/gantt.mjs` for shared/export chart rendering, and `public/` for the interface.

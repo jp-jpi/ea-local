@@ -10,26 +10,26 @@ This local application log is separate from the EA governance Development Log an
 
 | Area | State as of December 13 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.3** | One Projects menu; automatic persistence for all accepted changes, including model edits; no project-save step or main register dropdown. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.3 source/log published as [ec83100](https://github.com/jp-jpi/ea-local/commit/ec831002fac223da8628db11a02345669e0e8820). All 13 changed blob IDs and the complete 37-file tree match the reviewed local index. Remote main, immutable log readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.3 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime matches build; Desktop/Start menu targets verified. |
-| Build | Final 0.4.3 folder build succeeds | release/build-0.4.3/win-unpacked/Executive Assistant.exe. Eleven packaged source files match exactly; runtime metadata matches. |
-| Project controls | Projects → New / Open / read-only samples | Current project return appears only while viewing samples. Refresh from disk is under Files and recovery; retry file updates appears after partial write/export failures. |
-| Persistence | Every accepted add/update/remove saves automatically | Item forms use Add item / Done. Model tools use the same persistence; separate save_project tool removed. Invalid or conflicting changes remain unaccepted. |
-| Project files | Schema 3 retained; migration waits for an accepted change | Opening old files does not rewrite them or create an unsaved-project prompt. The next accepted change upgrades with backups. |
-| Automated verification | **55/55 tests pass on December 13** | Model/UI API autosave including legacy task route, removals, backups/conflicts, migration on edit, and a saved change surviving a later model-response failure. Syntax and 201 literal UI references pass. |
-| Native verification | Simplified controls, sample switching and Done autosave passed in synthetic source harness | Projects menu observed; switched to sample and back; Done saved Autosave QA in the CSV and cleared the owner warning; window closed normally. Native chooser stubbed. |
-| Live provider verification | Last user-confirmed in **0.2.1** | New model write behavior has automated/mock coverage only. |
-| Existing user data | Untouched | QA used ignored synthetic projects; original committed example unchanged. |
+| Application source | Version **0.4.4** | Native AI menu with a Show AI features checkbox and remembered visibility preference. |
+| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | Previous verified head 10491c3. Reviewed 0.4.4 source/log publication is next under the standing user instruction. |
+| Desktop delivery | **0.4.4 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Installed runtime matches build; Desktop/Start menu shortcut targets verified. |
+| Build | 0.4.4 folder build succeeds | release/build-0.4.4/win-unpacked/Executive Assistant.exe. Twelve packaged source files match exactly; runtime metadata matches. |
+| AI visibility | AI → Show AI features | Unchecked hides chat, connection/model controls, usage link and AI source badge; workspace uses the available width. Showing restores current in-memory chat/connection. |
+| View preference | Saved locally and remembered | ui-settings.json under the Electron user-data folder. Tested hidden mode across page reload and full app restart in an isolated profile. |
+| Project behavior | 0.4.3 autosave and project controls retained | No project format or persistence changes in this version. |
+| Automated verification | **55/55 existing tests pass on December 13** | JavaScript/preload syntax and all 204 literal UI references also pass. |
+| Native verification | Actual packaged executable passed visibility and restart checks | Hide/show, full-width layout, preserved unsent prompt, page reload and full restart were observed. Isolated test profile; no sign-in or real project. |
+| Live provider verification | Last user-confirmed in **0.2.1** | Independent from visibility changes; new write behavior has mock/HTTP coverage. |
+| Existing user data | Untouched | Only installation files changed; QA preference is in the ignored test profile. Committed example unchanged. |
 
-**Immediate next action:** use the existing Desktop shortcut and Projects menu for the intended project. Version 0.4.3 is installed and its source is published; accepted changes save automatically.
+**Immediate next action:** publish and verify the reviewed 0.4.4 source/log. Then use the existing Desktop shortcut and AI menu to choose the preferred layout.
 
 ## Next verification steps
 
-1. Launch the existing Executive Assistant shortcut and confirm **0.4.3**. Use Projects → Open project for the intended project.
-2. Add or edit an item and finish with Add item / Done. Verify the saved time and CSV. No separate project-save action is needed. This edit flow passed natively with synthetic data.
-3. After editing CSV in Excel, use Files and recovery → Refresh from disk. External changes remain protected from overwrite. Retry file updates is for a reported partial export/metadata failure.
-4. Separately verify requested AI changes against a live connected account. The automated tests establish persistence and orchestration, not live provider access.
+1. Launch the existing Executive Assistant shortcut and confirm **0.4.4**.
+2. Open **AI → Show AI features**. Toggle the check to hide/show the AI panel; local project controls remain available and the layout expands when hidden.
+3. The preference is remembered for the next launch. Packaged-app hide/show, reload and restart checks have passed in an isolated profile.
+4. Separately verify requested AI record changes against a live connected account when needed. Visibility toggling itself does not require sign-in.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -283,3 +283,22 @@ The first test run after the behavior change passed 50/54: four tests still expe
 Published the reviewed source, tests, README and running log as [ec831002fac223da8628db11a02345669e0e8820](https://github.com/jp-jpi/ea-local/commit/ec831002fac223da8628db11a02345669e0e8820), preserving parent 0fb6b5bd6e48d6752671b294bb4d93018642c741 without force. All 13 changed blob IDs and the complete 37-file tree 8965fdeb491171375b4d97cc79c35694b73d53ad equal the reviewed staged source. GitHub main, immutable log readback and private visibility were verified. Imported the exact GitHub commit locally and aligned main/origin/main with a clean working tree. The original example CSV and its validation hash remain unchanged. Account metadata, real projects, QA data, dependencies, caches and runtime binaries are excluded.
 
 This follow-up records the verified publication; its final commit is available in Git history. No application code changed after the final 55-test run, successful menu/Done native check or final 0.4.3 build/install verification. The synthetic launcher exited normally. The installed executable and existing shortcuts are ready; no GitHub binary release was created. Live provider writes remain an independent verification item.
+
+### December 13 2026 Native AI visibility menu in 0.4.4
+
+**Request:** add an AI tab/menu beside File and View that enables/disables visibility of AI features.
+
+**Changes:**
+
+- Added **AI → Show AI features** as a native checkbox menu item in desktop/main.cjs. The default is visible, matching the prior layout. The choice is saved atomically to ui-settings.json in the Electron user-data folder and loaded at startup; shutdown waits for pending preference writes.
+- Added desktop/preload.cjs with a narrow context-isolated bridge for reading the preference and receiving visibility changes. The main process checks the requesting window/origin. No arbitrary IPC or Node capability is exposed, and existing sandbox/context-isolation settings remain in effect.
+- public/app.js applies visibility without removing chat state; public/index.html marks the AI surfaces and public/styles.css collapses them and makes the project workspace one column. Chat/sign-in/model controls, the usage link and AI-specific source badge hide together. Focus moves to Projects if the focused AI control is hidden. The informational plan dialog closes if needed. Showing restores the existing in-memory chat/connection; this is a visibility control.
+- Project files, automatic saving, validation navigation and provider integration were not changed. Browser development mode remains usable without the native bridge.
+
+**Automated verification:** all **55 existing tests pass**. Main/preload/renderer syntax checks pass. All 204 literal UI references resolve.
+
+**Native verification:** launched the actual release/build-0.4.4/win-unpacked executable with an isolated ignored profile, without sign-in or real project data. Observed File / View / AI / Help and the checked Show AI features item. Entered the unsent prompt **Keep this test prompt**. Unchecking hid the chat and Manage usage and expanded the project workspace; checking restored the same prompt. Hid AI again and confirmed the test-profile JSON stored aiFeaturesVisible=false. Ctrl+R preserved hidden mode. Closed and restarted the packaged app with that profile; the full-width hidden-AI layout remained. The test app then closed and its launcher exited normally. Native window discovery used list_apps for initially hidden windows and the normal second-launch focus behavior where needed.
+
+**Build / installation:** FolderOnly build succeeded. Installed at **C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe**, preserving both shortcuts. Twelve packaged source files, including the preload, match exactly; packaged name/version/main/type match; installed app.asar equals the build. Both shortcut targets were verified. The user's account, projects and actual view preference were not changed by the isolated check. The original committed example is unchanged; generated runtimes and QA data remain excluded from Git.
+
+**Next action:** publish source/README/log to the private main branch, verify remote objects and align local tracking. The native visibility behavior and persistence checks are complete; live provider writes remain an independent check.

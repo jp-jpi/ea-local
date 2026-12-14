@@ -1,5 +1,6 @@
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require('electron');
 const path = require('node:path');
+const { readFile, writeFile, rename, mkdir } = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 
 // Preserve the existing account-registration folder across the display-name change.
@@ -8,12 +9,28 @@ app.setAppUserModelId('local.ea.prototype');
 if (process.env.EA_LOCAL_DATA_DIR) app.setPath('userData', path.resolve(process.env.EA_LOCAL_DATA_DIR));
 const singleInstance = app.requestSingleInstanceLock();
 let window, localApp, origin, quitting = false, askingToQuit = false, serverStopped = false;
+let aiFeaturesVisible = true, settingsQueue = Promise.resolve();
+const settingsPath = path.join(app.getPath('userData'), 'ui-settings.json');
+
+function setAIVisibility(visible) {
+  aiFeaturesVisible = visible;
+  if (window && !window.isDestroyed()) window.webContents.send('ea:ai-visibility-changed', visible);
+  settingsQueue = settingsQueue.then(async () => {
+    await mkdir(path.dirname(settingsPath), { recursive: true });
+    const temp = `${settingsPath}.tmp`;
+    await writeFile(temp, JSON.stringify({ aiFeaturesVisible: visible }, null, 2) + '\n', { mode: 0o600 });
+    await rename(temp, settingsPath);
+  }).catch(() => {
+    if (!quitting) dialog.showErrorBox('View preference was not saved', 'The AI view changed for this session, but its preference could not be saved for the next launch.');
+  });
+}
 
 async function requestQuit() {
   if (quitting || askingToQuit) return;
   askingToQuit = true;
   try {
     await localApp?.workspace.queue.catch(() => {});
+    await settingsQueue;
     quitting = true; app.quit();
   } finally { askingToQuit = false; }
 }
@@ -33,6 +50,10 @@ if (!singleInstance) app.quit();
 else {
   app.on('second-instance', () => { if (window) { if (window.isMinimized()) window.restore(); window.show(); window.focus(); } });
   app.whenReady().then(async () => {
+    try {
+      const settings = JSON.parse(await readFile(settingsPath, 'utf8'));
+      if (typeof settings.aiFeaturesVisible === 'boolean') aiFeaturesVisible = settings.aiFeaturesVisible;
+    } catch { /* A missing or unreadable view preference uses the default visible layout. */ }
     const { createApplication } = await import(pathToFileURL(path.join(__dirname, '..', 'server.mjs')).href);
     localApp = await createApplication({
       dataDir: path.join(app.getPath('userData'), 'registration'),
@@ -68,7 +89,11 @@ else {
     window = new BrowserWindow({
       title: 'Executive Assistant', icon: path.join(__dirname, 'icon.ico'), width: 1380, height: 960, minWidth: 920, minHeight: 680,
       show: false, backgroundColor: '#f2f5f7',
-      webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, devTools: !app.isPackaged }
+      webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, devTools: !app.isPackaged }
+    });
+    ipcMain.handle('ea:ai-visibility:get', event => {
+      if (event.sender !== window?.webContents || new URL(event.senderFrame.url).origin !== origin) throw new Error('Unexpected view preference request.');
+      return aiFeaturesVisible;
     });
     window.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     window.webContents.session.setPermissionCheckHandler(() => false);
@@ -85,6 +110,7 @@ else {
         { label: 'Quit Executive Assistant', accelerator: 'Alt+F4', click: requestQuit }
       ] },
       { label: 'View', submenu: [{ role: 'reload' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }] },
+      { label: 'AI', submenu: [{ id: 'showAiFeatures', label: 'Show AI features', type: 'checkbox', checked: aiFeaturesVisible, click: item => setAIVisibility(item.checked) }] },
       { label: 'Help', submenu: [{ label: 'About Executive Assistant', click: () => app.showAboutPanel() }] }
     ]));
     window.once('ready-to-show', () => window.show());
