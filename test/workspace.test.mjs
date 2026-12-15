@@ -195,7 +195,7 @@ test('version 2 registers carry forward existing dates in memory and preserve bo
   const bytes = await Promise.all(backups.map(n => readFile(path.join(f.state.folder, 'Backups', n), 'utf8')));
   assert.ok(bytes.includes(csv)); assert.ok(bytes.includes(json));
   const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.equal(reopened.project.tasks[0].reportingDate, '2027-01-10'); assert.equal(reopened.dirty, false); assert.equal(reopened.needsUpgrade, false); assert.equal(reopened.project.tasks[1].owner, 'Updated owner');
-  assert.equal(JSON.parse(await readFile(f.file('project'), 'utf8')).schemaVersion, 3);
+  assert.equal(JSON.parse(await readFile(f.file('project'), 'utf8')).schemaVersion, 4);
 });
 
 
@@ -276,4 +276,39 @@ test('adding child work cannot introduce a dependency error in an existing summa
   const before = await readFile(f.file('register'));
   await assert.rejects(f.workspace.addItems([{ ...task, id: 'S-EARLY', type: 'subtask', parentId: 'T-NEXT', dependsOn: [] }]), e => Boolean(e.fields['S-EARLY'].dependsOn));
   assert.deepEqual(await readFile(f.file('register')), before);
+});
+
+
+test('completion gates protect CSV and model writes, including precision rounding and reopening prerequisites', async t => {
+  const f = await fixture(t); await f.workspace.addItems([milestone, task, { ...task, id: 'T-NEXT', title: 'Dependent task', start: task.finish, finish: '2027-01-06', progress: 0, dependsOn: [task.id] }]);
+  const before = await readFile(f.file('register')), revision = f.workspace.revision;
+  for (const progress of [1, .99999999999]) await assert.rejects(f.workspace.saveTask('update', { id: 'T-NEXT', progress }), e => Boolean(e.fields.progress && /Inspect the prototype/.test(e.fields.progress)));
+  await assert.rejects(executeProjectTool('update_task', { task_id: 'T-NEXT', progress_percent: 100 }, { workspace: f.workspace, access: {}, target: 'workspace' }), e => Boolean(e.fields.progress));
+  assert.deepEqual(await readFile(f.file('register')), before); assert.equal(f.workspace.revision, revision);
+  await f.workspace.saveTask('update', { id: 'T-NEXT', progress: .5 });
+  await f.workspace.saveTask('update', { id: task.id, progress: 1 }); await f.workspace.saveTask('update', { id: 'T-NEXT', progress: 1 });
+  const completed = await readFile(f.file('register')); await assert.rejects(f.workspace.saveTask('update', { id: task.id, progress: 0 }), e => Boolean(e.fields.progress && /Reopen.*Dependent task/.test(e.fields.progress))); assert.deepEqual(await readFile(f.file('register')), completed);
+  const reopened = await new ProjectWorkspace().openFile(f.file('project')); assert.equal(reopened.project.tasks.find(t => t.id === 'T-NEXT').progress, 1);
+  await f.workspace.saveTask('update', { id: 'T-NEXT', progress: 0 }); await f.workspace.saveTask('update', { id: task.id, progress: 0 });
+});
+
+test('subtasks cannot bypass a dependency on their parent task', async t => {
+  const f = await fixture(t), parent = { ...task, id: 'T-PARENT', title: 'Dependent parent', start: task.finish, finish: '2027-01-06', progress: 0, dependsOn: [task.id] };
+  const child = { ...parent, id: 'S-FIRST', type: 'subtask', parentId: parent.id, dependsOn: [] }, other = { ...child, id: 'S-SECOND' };
+  await f.workspace.addItems([milestone, task, parent, child, other]); const before = await readFile(f.file('register'));
+  await assert.rejects(f.workspace.saveTask('update', { id: child.id, progress: 1 }), e => Boolean(e.fields.progress)); assert.deepEqual(await readFile(f.file('register')), before);
+  await f.workspace.saveTask('update', { id: task.id, progress: 1 }); await f.workspace.saveTask('update', { id: child.id, progress: 1 }); assert.equal(f.workspace.snapshot().project.tasks.find(t => t.id === parent.id).progress, .5);
+  await f.workspace.saveTask('update', { id: other.id, progress: 1 }); assert.equal(f.workspace.snapshot().project.tasks.find(t => t.id === parent.id).progress, 1);
+});
+
+test('pre-existing invalid completion is reported on open without silently rewriting the register', async t => {
+  const f = await fixture(t, 'baseline');const rows = parseCsv(await readFile(f.file('register'), 'utf8'));rows.find(t => t.id === 'T-03').progress = 1; const csv = registerCsv(rows); await writeFile(f.file('register'), csv);
+  const workspace = new ProjectWorkspace(), opened = await workspace.openFile(f.file('project')); assert.ok(opened.result.findings.some(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === 'T-03')); assert.equal(await readFile(f.file('register'), 'utf8'), csv);
+  await workspace.saveTask('update', { id: 'T-03', progress: 0 }); assert.ok(!workspace.snapshot().result.findings.some(f => f.rule === 'COMPLETION_DEPENDENCY'));
+});
+
+test('grouped additions reject completed work with unfinished prerequisites before any write', async t => {
+  const f = await fixture(t); await f.workspace.addItems([milestone, task]); const before = await readFile(f.file('register'));
+  const successor = { ...task, id: 'T-NEXT', start: task.finish, finish: '2027-01-06', progress: 1, dependsOn: [task.id] };
+  await assert.rejects(f.workspace.addItems([successor]), e => Boolean(e.fields[successor.id].progress)); assert.deepEqual(await readFile(f.file('register')), before);
 });

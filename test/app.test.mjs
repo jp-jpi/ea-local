@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, readFile, rm, realpath } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApplication } from '../server.mjs';
@@ -390,4 +390,39 @@ test('signed-out Add Item API validates and saves a nested hierarchy as one oper
   const response = await h.request('/api/workspace/add-items', { items, expectedRevision: created.workspace.revision }); assert.equal(response.status, 200); const saved = (await response.json()).workspace;
   assert.equal(saved.project.tasks.length, 3); assert.equal(saved.project.tasks[2].number, '1.1.1'); assert.equal(saved.dirty, false); assert.match(await readFile(saved.files.register, 'utf8'), /Builder subtask/);
   assert.equal((await h.request('/api/workspace/add-items', { items: [], expectedRevision: saved.revision })).status, 400);
+});
+
+
+test('HTTP percentage and Complete updates reject unfinished predecessors before persisting', async t => {
+  const h = await harness(t, { projectAccess: { chooseParent: async () => h.dataDir } }); await h.request('/api/workspace/create', { name: 'Completion gate', description: '', template: 'empty' });
+  const items = [{ id: 'M', title: 'Goal', owner: 'QA', type: 'milestone', parentId: null, reportingDate: '2027-01-31', progress: 0, dependsOn: [] }, { id: 'P', title: 'Predecessor', owner: 'QA', type: 'task', parentId: 'M', start: '2027-01-04', finish: '2027-01-05', progress: .5, dependsOn: [] }, { id: 'S', title: 'Successor', owner: 'QA', type: 'task', parentId: 'M', start: '2027-01-05', finish: '2027-01-06', progress: 0, dependsOn: ['P'] }];
+  const created = (await(await h.request('/api/workspace/add-items', { items })).json()).workspace, before = await readFile(created.files.register);
+  const failed = await h.request('/api/workspace/save-task', { mode: 'update', task: { id: 'S', progress: 1 }, expectedRevision: created.revision }); assert.equal(failed.status, 422); assert.match((await failed.json()).fields.progress, /Predecessor/); assert.deepEqual(await readFile(created.files.register), before);
+  const predecessor = (await(await h.request('/api/workspace/save-task', { mode: 'update', task: { id: 'P', progress: 1 } })).json()).workspace;
+  const success = await h.request('/api/workspace/save-task', { mode: 'update', task: { id: 'S', progress: 1 }, expectedRevision: predecessor.revision }); assert.equal(success.status, 200); assert.equal((await success.json()).workspace.project.tasks.find(t => t.id === 'S').progress, 1);
+});
+
+test('signed-out item notes, custom file filters and native-selected links save and open only registered files', async t => {
+  let chosen = null, filters, opened, revealed;
+  const h = await harness(t, { projectAccess: { chooseParent: async () => h.dataDir, chooseItemFiles: async value => { filters = value; return chosen; }, openFile: async file => { opened = file; }, revealFile: async file => { revealed = file; } } });
+  await h.request('/api/workspace/create', { name: 'Evidence links', description: '', template: 'baseline' });
+  let state = h.workspace.snapshot(); const id = state.project.tasks[1].id;
+  const note = await h.request('/api/workspace/item-record', { itemId: id, action: 'add-note', text: 'Observed the result.', expectedRevision: state.revision }); assert.equal(note.status, 200); state = (await note.json()).workspace;
+  const added = await h.request('/api/workspace/file-type', { name: 'Casino simulations', extensions: '.cas', expectedRevision: state.revision }); assert.equal(added.status, 200); state = (await added.json()).workspace;
+  const typeId = state.project.fileTypes[0].id, before = await readFile(state.files.project);
+  const canceled = await h.request('/api/workspace/link-files', { itemId: id, typeId, expectedRevision: state.revision, paths: ['C:\\not-authorized.cas'] }); assert.equal((await canceled.json()).canceled, true); assert.deepEqual(await readFile(state.files.project), before); assert.deepEqual(filters[0], { name: 'Casino simulations', extensions: ['cas'] });
+  const selected = path.join(h.dataDir, 'actual.cas'); await writeFile(selected, 'private file contents not read by model'); chosen = [selected];
+  const linked = await h.request('/api/workspace/link-files', { itemId: id, typeId, expectedRevision: state.revision, path: 'C:\\ignored.cas' }); assert.equal(linked.status, 200); state = (await linked.json()).workspace;
+  const fileId = state.project.itemRecords[id].files[0].id;
+  assert.equal((await h.request('/api/workspace/linked-file', { itemId: id, fileId: 'unknown', action: 'open', path: selected })).status, 404); assert.equal(opened, undefined);
+  assert.equal((await h.request('/api/workspace/linked-file', { itemId: id, fileId, action: 'open' })).status, 200); assert.equal(opened, await realpath(selected));
+  await h.request('/api/workspace/linked-file', { itemId: id, fileId, action: 'reveal' }); assert.equal(revealed, await realpath(selected));
+  const reopened = await h.workspace.reload(); assert.equal(reopened.project.itemRecords[id].notes[0].text, 'Observed the result.'); assert.equal(reopened.project.itemRecords[id].files[0].name, 'actual.cas');
+  assert.equal((await h.request('/api/workspace/link-files', { itemId: id, typeId: 'invalid', expectedRevision: h.workspace.revision })).status, 400);
+});
+
+test('a native file picker result cannot attach to a different project after selection changes', async t => {
+  const h = await harness(t, { projectAccess: { chooseParent: async () => h.dataDir, chooseItemFiles: async () => { const file = path.join(h.dataDir, 'selected.cas'); await writeFile(file, 'test'); await h.workspace.create(h.dataDir, { name: 'Switched project', sampleId: 'baseline' }); return [file]; } } });
+  await h.request('/api/workspace/create', { name: 'Original project', description: '', template: 'baseline' }); const state = h.workspace.snapshot();
+  const result = await h.request('/api/workspace/link-files', { itemId: state.project.tasks[1].id, typeId: 'all', expectedRevision: state.revision }); assert.equal(result.status, 409); assert.deepEqual(h.workspace.snapshot().project.itemRecords, {});
 });

@@ -1,6 +1,8 @@
 import { hierarchyProject, dependencyChoices, scopeChoices, descendantIds } from '/hierarchy.mjs';
 import { itemBatchErrors } from '/project.mjs';
 import { formatDate } from '/date-format.mjs';
+import { builderFindingTargets } from '/finding-navigation.mjs';
+import { enhanceDateInput, readDateInput, setDateMaximum, setDateDisabled } from '/date-input.js';
 
 const $ = id => document.getElementById(id);
 const element = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
@@ -21,6 +23,10 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
   const project = () => hierarchyProject({ ...base.project, tasks: [...base.project.tasks, ...items()] });
   function clearErrors() {
     $('builderError').textContent = '';
+    $('builderErrorSummary').replaceChildren(); $('builderErrorSummary').hidden = true;
+    selection.setCustomValidity(''); selection.removeAttribute('aria-invalid'); $('builderMilestoneError').textContent = '';
+    selection.closest('.builder-milestone-section').classList.remove('builder-section-invalid');
+    for (const card of cards.values()) { card.card.classList.remove('builder-section-invalid'); card.error.textContent = ''; }
     for (const fields of controls.values()) for (const { input, error } of fields.values()) { input.setCustomValidity(''); input.removeAttribute('aria-invalid'); error.textContent = ''; }
   }
   function field(record, key, label, type = 'text', required = false, limit = 300) {
@@ -28,8 +34,12 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
     input.id = `builder-${record.id}-${key}`; input.type = type; input.required = required; input.value = record[key] || ''; input.maxLength = limit; input.setAttribute('aria-label', `${label} for new ${record.type}`);
     error.id = `${input.id}-error`; input.setAttribute('aria-describedby', error.id); error.setAttribute('aria-live', 'polite');
     if (!controls.has(record.id)) controls.set(record.id, new Map()); controls.get(record.id).set(key, { input, error, wrapper });
-    input.addEventListener('input', () => { record[key] = input.value.trim(); clearErrors(); refresh(); });
-    wrapper.append(caption, input, error); return wrapper;
+    wrapper.append(caption, input, error); if (type === 'date') enhanceDateInput(input);
+    input.addEventListener('input', () => {
+      record[key] = type === 'date' ? readDateInput(input) : input.value.trim(); clearErrors();
+      if (type !== 'date' || record[key] || !input.value) refresh();
+    });
+    return wrapper;
   }
   function dependencies(record, container) {
     const section = element('div', 'builder-dependencies'), scopeLabel = element('label', '', 'Look for predecessors in'), scope = element('select'), pickerLabel = element('label', '', 'Add dependency'), picker = element('select'), chips = element('div', 'dependency-chips');
@@ -48,7 +58,8 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
     const note = element('p', 'file-help');
     if (record.type === 'milestone') fields.append(field(record, 'reportingDate', 'Reporting date', 'date', true));
     else fields.append(field(record, 'start', 'Start', 'date', true), field(record, 'finish', 'Finish', 'date', true));
-    card.append(heading, fields, note); parent.append(card); cards.set(record.id, { card, title, note, record }); dependencies(record, card); return card;
+    const error = element('p', 'builder-section-error'); error.id = `builder-${record.id}-section-error`;
+    card.tabIndex = -1; card.setAttribute('aria-describedby', error.id); card.append(heading, error, fields, note); parent.append(card); cards.set(record.id, { card, title, note, record, error }); dependencies(record, card); return card;
   }
   function dropCard(record) { cards.get(record.id)?.card.remove(); cards.delete(record.id); controls.delete(record.id); }
   function addTask() {
@@ -75,8 +86,8 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
       const fieldSet = controls.get(id), summary = item.type === 'task' && item.isSummary;
       for (const key of ['start', 'finish']) {
         const field = fieldSet.get(key); if (!field) continue;
-        field.wrapper.hidden = summary; field.input.disabled = summary; field.input.required = !summary;
-        if (goal?.reportingDate) field.input.max = goal.reportingDate; else field.input.removeAttribute('max');
+        field.wrapper.hidden = summary; setDateDisabled(field.input, summary); if (field.input.required === summary) field.input.required = !summary;
+        setDateMaximum(field.input, goal?.reportingDate || '');
       }
       card.note.textContent = item.type === 'milestone' ? 'Tasks and subtasks are optional. Progress is updated in the register.' : summary ? `Dates calculate from subtasks: ${formatDate(item.start)} – ${formatDate(item.finish)}. Progress calculates from child work.` : `Start and finish must be on or before ${formatDate(goal?.reportingDate)}. Progress starts at 0%.`;
       const currentScope = card.scope.value, scopes = scopeChoices(shown, item);
@@ -92,15 +103,34 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
       }
     }
     // A hidden new-milestone draft must not constrain an existing selection.
-    for (const { input } of controls.get(milestone.id)?.values() || []) input.disabled = !isNew;
+    for (const { input } of controls.get(milestone.id)?.values() || []) setDateDisabled(input, !isNew);
   }
   function showErrors(errors, message) {
-    clearErrors(); $('builderError').textContent = message; let first;
-    for (const [id, fields] of Object.entries(errors || {})) for (const [key, text] of Object.entries(fields)) {
-      const field = controls.get(id)?.get(key); if (!field || field.input.disabled) continue;
-      field.input.setCustomValidity(text); field.input.setAttribute('aria-invalid', 'true'); field.error.textContent = text; first ??= field.input;
+    clearErrors();
+    const targets = builderFindingTargets(project(), errors), summary = $('builderErrorSummary');
+    if (!targets.length) { $('builderError').textContent = message || 'The additions could not be saved. Try again or reopen Add Item.'; $('builderError').scrollIntoView({ block: 'center' }); return; }
+    const heading = element('strong', '', `Correct ${targets.length === 1 ? 'this issue' : `these ${targets.length} issues`} before adding items. Nothing has been added.`), list = element('ul');
+    const names = { title: 'Title', owner: 'Owner', start: 'Start', finish: 'Finish', reportingDate: 'Reporting date', dependsOn: 'Dependencies', parentId: 'Parent', id: 'Identifier', progress: 'Progress', type: 'Level' };
+    let first;
+    for (const target of targets) {
+      const card = cards.get(target.itemId), field = controls.get(target.itemId)?.get(target.field); let control;
+      if (field && !field.input.disabled && !field.input.closest('[hidden]')) {
+        control = field.input; control.setCustomValidity(target.message); control.setAttribute('aria-invalid', 'true'); field.error.textContent += `${field.error.textContent ? '\n' : ''}${target.message}`;
+      } else if (target.itemId === selectedId() || target.field === 'parentId') {
+        control = selection; selection.setCustomValidity(target.message); selection.setAttribute('aria-invalid', 'true'); $('builderMilestoneError').textContent += `${$('builderMilestoneError').textContent ? '\n' : ''}${target.message}`;
+        selection.closest('.builder-milestone-section').classList.add('builder-section-invalid');
+      } else if (card && !card.card.closest('[hidden]')) {
+        control = card.card; card.error.textContent += `${card.error.textContent ? '\n' : ''}${target.message}`;
+      } else {
+        control = selection; selection.setAttribute('aria-invalid', 'true'); $('builderMilestoneError').textContent += `${$('builderMilestoneError').textContent ? '\n' : ''}${target.message}`;
+        selection.closest('.builder-milestone-section').classList.add('builder-section-invalid');
+      }
+      if (card && !card.card.closest('[hidden]')) card.card.classList.add('builder-section-invalid');
+      const row = element('li'), link = element('button', 'builder-error-link', `${target.label} — ${names[target.field] || target.field}: ${target.message}`); link.type = 'button';
+      link.addEventListener('click', () => { control.scrollIntoView({ block: 'center' }); control.focus({ preventScroll: true }); control.reportValidity?.(); }); row.append(link); list.append(row); first ??= control;
     }
-    if (first) { first.scrollIntoView({ block: 'center' }); first.reportValidity(); }
+    summary.append(heading, list); summary.hidden = false;
+    if (first) { first.scrollIntoView({ block: 'center' }); first.focus({ preventScroll: true }); first.reportValidity?.(); }
   }
   selection.addEventListener('change', () => { clearErrors(); refresh(); });
   $('builderAddTask').addEventListener('click', addTask);
@@ -125,6 +155,7 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
       const milestones = base.project.tasks.filter(item => item.type === 'milestone');
       selection.replaceChildren(new Option('Select a milestone…', ''), ...milestones.map(item => new Option(`${item.number} ${item.title}`, item.id)), new Option('+ Add new milestone', 'new'));
       selection.value = milestones.length ? '' : 'new'; makeCard(milestone, $('builderNewMilestone')); refresh(); dialog.showModal(); selection.focus();
+      clearErrors();
     }
   };
 }

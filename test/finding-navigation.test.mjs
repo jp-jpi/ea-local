@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getSample, validateProject } from '../lib/project.mjs';
-import { findingTarget, EDITOR_FIELDS } from '../lib/finding-navigation.mjs';
+import { getSample, validateProject, itemBatchErrors } from '../lib/project.mjs';
+import { findingTarget, builderFindingTargets, EDITOR_FIELDS } from '../lib/finding-navigation.mjs';
 
 test('actual dependency errors and owner warnings resolve to their editable fields', () => {
   const project = getSample('dependency-error');
@@ -72,4 +72,42 @@ test('progress findings lead to register controls, including child progress for 
   assert.equal(target.view, 'register'); assert.deepEqual(target.itemIds, ['T-01']); assert.equal(target.field, 'progress');
   const summary = findingTarget(project, { taskId: 'M-01', field: 'progress', rule: 'PROGRESS' });
   assert.equal(summary.view, 'register'); assert.equal(summary.field, 'progress'); assert.ok(summary.itemIds.some(id => id !== 'M-01'));
+});
+
+
+test('builder dependency errors on hidden summary dates target the earliest visible child date', () => {
+  const project = getSample('baseline');
+  const parent = { ...project.tasks[2], id: 'NEW-T', title: 'Calculated task', start: '', finish: '', dependsOn: ['T-05'] };
+  const later = { ...project.tasks[3], id: 'S-LATER', title: 'Later child', type: 'subtask', parentId: parent.id, start: '2026-12-15', finish: '2026-12-15', dependsOn: [] };
+  const earlier = { ...later, id: 'S-EARLIER', title: 'Earlier child', start: '2026-12-14', finish: '2026-12-14' };
+  const items = [parent, later, earlier], errors = itemBatchErrors(project, items); assert.ok(errors[parent.id].start);
+  const targets = builderFindingTargets({ ...project, tasks: [...project.tasks, ...items] }, errors);
+  assert.equal(targets.length, 1); assert.equal(targets[0].itemId, earlier.id); assert.equal(targets[0].field, 'start'); assert.match(targets[0].message, /12\/22\/2026/); assert.match(targets[0].message, /calculated for \(Task /); assert.match(targets[0].label, /Earlier child/);
+});
+
+test('builder errors on calculated finish dates lead to the latest offending child', () => {
+  const project = getSample('baseline'), parent = { ...project.tasks[1], id: 'NEW-T', start: '', finish: '', dependsOn: [] };
+  const child = { ...parent, id: 'NEW-S', type: 'subtask', parentId: parent.id, start: '2026-12-21', finish: '2026-12-23' };
+  const items = [parent, child], targets = builderFindingTargets({ ...project, tasks: [...project.tasks, ...items] }, itemBatchErrors(project, items));
+  assert.ok(targets.length >= 2); assert.ok(targets.every(t => t.itemId === child.id && t.field === 'finish'));
+});
+
+test('an existing milestone with no reporting date is identified instead of an absent parent field', () => {
+  const project = getSample('baseline'); project.tasks[0].reportingDate = '';
+  const child = { ...project.tasks[1], id: 'NEW-T', dependsOn: [] }, errors = itemBatchErrors(project, [child]);
+  const targets = builderFindingTargets({ ...project, tasks: [...project.tasks, child] }, errors);
+  assert.equal(targets[0].itemId, 'M-01'); assert.equal(targets[0].field, 'reportingDate'); assert.match(targets[0].message, /in the register, or select a milestone/);
+});
+
+test('builder error destinations preserve unknown fields and stale item messages for visible fallbacks', () => {
+  const project = getSample('baseline');
+  const targets = builderFindingTargets(project, { 'T-01': { unsupported: 'Review this section.' }, REMOVED: { id: 'Reopen the form.' } });
+  assert.equal(targets.length, 2); assert.equal(targets[0].field, 'unsupported'); assert.equal(targets[0].message, 'Review this section.'); assert.equal(targets[1].itemId, 'REMOVED'); assert.equal(targets[1].message, 'Reopen the form.');
+});
+
+
+test('pre-existing completion dependency findings navigate to register progress controls', () => {
+  const project = getSample('baseline'); project.tasks.find(t => t.id === 'T-03').progress = 1;
+  const finding = validateProject(project).findings.find(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === 'T-03'), target = findingTarget(project, finding);
+  assert.equal(target.view, 'register'); assert.equal(target.field, 'progress'); assert.deepEqual(target.itemIds, ['T-03']);
 });

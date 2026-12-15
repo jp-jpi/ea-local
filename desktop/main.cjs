@@ -69,6 +69,11 @@ else {
           const result = await dialog.showOpenDialog(window, { title: 'Open Project.ea.json or Task Register.csv', defaultPath: app.getPath('documents'), properties: ['openFile'], filters: [{ name: 'EA project or task register', extensions: ['json', 'csv'] }] });
           return result.canceled ? null : result.filePaths[0];
         },
+        async chooseItemFiles(filters) {
+          const result = await dialog.showOpenDialog(window, { title: 'Link existing files to this item', defaultPath: app.getPath('documents'), properties: ['openFile', 'multiSelections'], filters });
+          return result.canceled ? null : result.filePaths;
+        },
+        revealFile: file => shell.showItemInFolder(file),
         showFolder: openManagedPath,
         openFile: openManagedPath
       },

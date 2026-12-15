@@ -2,36 +2,40 @@
 
 EA Local is a Windows desktop executive assistant prototype with optional ChatGPT assistance and ordinary local project files. This file is the running development record for the application in this folder. It records changes, decisions, verification, unresolved issues, and the next action needed to resume work.
 
-Created: **2026-12-03**. Last updated: **2026-12-14**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
+Created: **2026-12-03**. Last updated: **2026-12-15**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
 
 This local application log is separate from the EA governance Development Log and Backlog in Google Drive. Creating this file does not update those records. The example task register contains synthetic demonstration tasks and does not track application development.
 
 ## Current status
 
-| Area | State as of December 14 2026 | Evidence or qualification |
+| Area | State as of December 15 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.4.8** | Milestone-first Add Item hierarchy builder with optional repeated task/subtask sections; focused register shortcuts. |
-| GitHub transfer | Private [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), main tracking origin/main | 0.4.8 source/log published as [cc67253](https://github.com/jp-jpi/ea-local/commit/cc67253279f6ac8016c4a87e8c0cda52a4b6718a). All twelve changed blob IDs and the complete 43-file tree match the reviewed index. Remote main, immutable builder/log readback, private visibility and local alignment verified. |
-| Desktop delivery | **0.4.8 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, archive/build equality and both shortcut targets verified. |
-| Build | 0.4.8 folder build succeeds | release/build-0.4.8/win-unpacked/Executive Assistant.exe. Fifteen packaged runtime files and runtime metadata match. |
-| Add Item | Select existing milestone or add new milestone first | Repeated + Add task and per-task + Add subtask. Children optional. Existing milestone selection with no additions closes without rewriting it. |
-| Acceptance and saving | Validate the entire group, then persist once | Incomplete/invalid sections remain in the form. No partial group is saved. Existing conflict detection, backups and export-error reporting retained. |
-| Register shortcuts | Add task/Add subtask show focused fields and fixed parent | Level and parent selectors hidden in quick creation. Edit retains full single-item controls. |
-| Existing workflow | Progress/Complete, three row tones, American dates and inclusive dependencies retained | New work starts at 0%; summary dates/progress calculate from child work. No file-format migration. |
-| Automated verification | **74/74 tests pass on December 14** | New nested/atomic addition and signed-out HTTP tests. Syntax and all 228 literal UI references pass. |
-| Native verification | Actual packaged 0.4.8 with isolated synthetic data | Milestone-only saved; task/subtask saved together under existing milestone with CSV readback. Repeated task sections, required-field rejection, quick forms and full Edit verified. |
-| Live provider verification | Last user-confirmed in **0.2.1** | No new live account/model run claimed. |
-| Existing user data | Real projects untouched | QA synthetic data stayed in ignored local folders. Committed example unchanged. |
+| Application source | Version **0.5.0**, local development | Item-linked files, custom file types and dated editable notes. Prior completion, date and validation repairs remain included. |
+| GitHub transfer | **Publication authorized on December 15; in progress** | The user’s current push to git instruction lifts the earlier hold. Reviewed source/log for 0.4.9–0.5.0 is being published through the connected GitHub account. Remote verification remains pending. |
+| Desktop delivery | **0.5.0 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/build archive equality and both shortcut targets verified. |
+| Build | 0.5.0 folder build succeeds | release/build-0.5.0/win-unpacked/Executive Assistant.exe. Eighteen runtime files and package metadata match. |
+| Item files and notes | Durable schema 4 project metadata | Project.ea.json stores notes, links and custom filters; CSV format remains unchanged. Prior metadata is backed up. Files stay at their linked locations. |
+| File handling | Native picker, registered-link Open/Show in folder | Word/Excel and common filters, All files, project-specific custom extensions. Model results omit linked paths and include no file contents. |
+| Error wording | Explicit (Milestone n), (Task n.n), (Subtask n.n.n) references | Synthetic reproduction returns Reopen (Milestone 4) newmileston xyx and names (Subtask 1.1.2) sub 2 and (Task 3.1) TASKS SK. Shared by validator, finding labels and repair guidance. |
+| Completion repair | Shared validation blocks premature 100% | Covers checkbox, percentage, HTTP/model tools, grouped additions, inherited/transitive prerequisites and prerequisite child work. Reopen completed dependents before lowering predecessor progress. |
+| Date repair | Text entry plus separate calendar chooser | Partial MM/DD/YYYY text is retained without native date-segment jumps. Real-date/deadline checks remain enforced; CSV retains ISO dates. |
+| Automated verification | **99/99 tests pass on December 15 for 0.5.0** | Ten new workspace/HTTP tests for notes, files, filters, migration, backups, conflicts and safe file access. Syntax, diff checks and all 276 literal UI references pass. |
+| Native 0.5.0 verification | Initial project load observed; interaction blocked | Computer Use returned failed to activate captured window after target refresh. Actual note/file interactions remain unverified; isolated QA app remains running. |
+| Native completion verification | Actual packaged 0.4.11, isolated synthetic data | Checkbox and typed 100% rejected with named 50% prerequisite; CSV unchanged. Completing predecessor then dependent saved correctly. Reopening predecessor blocked until dependent reopened; permitted resets saved. |
+| Native date verification | Actual packaged 0.4.10, isolated synthetic data | Partial typing/backspace retained focus and text; calendar chooser worked; impossible date did not save; corrected dates saved/read back. Installation interrupted by physical Escape; date source is now bundled in installed 0.4.11. |
+| Existing workflow | Validation and grouped persistence retained | The 0.4.9 visible error routing remains included. CSV format is unchanged; schema 4 metadata adds item records. Hierarchy builder, quick forms, automatic saves, inclusive schedule dependencies and American dates retained. |
+| Live provider verification | Last user-confirmed in **0.2.1** | No live account/model run for this repair. |
+| Existing user data | Real project files untouched | Only synthetic QA records changed. Committed example unchanged. |
 
-**Immediate next action:** open the existing Desktop shortcut and use Add Item for grouped additions or register shortcuts for one child item. Version 0.4.8 is installed and published.
+**Immediate next action:** finish the authorized GitHub publication and verify the remote commit/tree. Actual native Files & notes interaction remains open after the window-activation failure.
 
 ## Next verification steps
 
-1. Launch the existing shortcut and confirm **0.4.8**.
-2. Choose Task register → Add Item. Select an existing milestone or add a new milestone. Add task/subtask sections as needed; both are optional.
-3. Add items validates and saves the complete group automatically. Cancel abandons unaccepted sections; errors leave them available to correct.
-4. Use Add task beside a milestone or Add subtask beside a task for a focused quick form with fixed parent context. Edit retains single-item controls.
-5. Local controls require no sign-in. Live provider writes remain a separate unverified check when needed.
+1. Launch the existing shortcut and confirm **0.5.0**. Use a synthetic project for remaining native verification. The separate isolated QA app may also be open; its profile/files are under .qa-data/native-0500-*.
+2. In Task register, select Files & notes for a milestone, task or subtask. Add and edit a note; confirm counts and saved metadata, then reopen the project.
+3. Link a document with the native picker, use Open and Show in folder, and add a Casino simulations filter with .cas. Confirm links survive reopening and originals remain unchanged.
+4. Native behavior checks are outstanding because Computer Use could not activate the captured window after recovery. Workspace/HTTP persistence and access checks passed; do not record a native pass without observing the controls.
+5. Publish the reviewed 0.5.0 source and log under the user’s December 15 instruction; verify remote main, uploaded contents and local alignment. Binary release upload remains separate and deferred.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -394,3 +398,85 @@ Source, tests, README and running log were published to private jp-jpi/ea-local 
 The reviewed hierarchy builder, focused shortcuts, grouped persistence, tests, README and running log were published to private jp-jpi/ea-local main as cc67253279f6ac8016c4a87e8c0cda52a4b6718a. All twelve changed blob IDs and the full 43-file tree match the reviewed local index, tree c2f874bea8886ced72d6b8baed7d7fdeebc2c050. Remote main, immutable builder/development-log readback and local branch alignment were verified, with prior history retained. This documentation follow-up records completed delivery.
 
 **Result:** 0.4.8 is installed at the stable executable path with verified shortcuts and runtime equality; all 74 tests pass. Packaged-app checks confirmed optional milestone-only creation, grouped task/subtask creation with CSV readback, repeatable task sections, incomplete-section rejection, focused register shortcuts and full single-item Edit. Real project files remain untouched. No live provider run or binary release upload is claimed.
+
+
+### December 14 2026 Local Add Item validation-highlighting repair in 0.4.9
+
+**Request:** repair the Add Item condition that says Correct the highlighted items before adding them while highlighting nothing, and wait to push to Git. The current instruction overrides the earlier standing instruction to publish completed updates. This repair and its log remain local, uncommitted and unpushed.
+
+**Reproduction and cause:** a new task depending on a predecessor can contain a subtask with an earlier start. The shared validator correctly reports the task’s calculated Start, but the builder hides/disables summary date controls. Its old error renderer skipped those controls and lost the only visible error destination. A synthetic reproduction produced exactly one new-task Start error with no editable parent-date input.
+
+**Repair:** builderFindingTargets resolves calculated task date errors to the child work that supplies the value, using the existing finding navigation. Missing milestone dates resolve to their milestone; existing milestone selections receive repair guidance. The builder now marks visible fields with aria-invalid and red styling, outlines affected sections, retains inline messages, and displays a clickable summary naming the item, field and problem. Summary links focus and reveal their destinations. Unrepresented fields or stale item references retain their error text with visible section/selection fallbacks instead of being dropped. No validation rule or grouped-save behavior was relaxed.
+
+**Verification:** 78/78 tests passed. Four added cases cover the hidden-summary Start dependency error and earliest child, latest offending child Finish, existing-milestone reporting-date guidance and unknown/stale field message retention. Syntax and all 237 literal UI references pass. The actual packaged 0.4.9 test used an isolated profile with a synthetic milestone and predecessor finishing 12/14/2026. A new summary task depending on that predecessor had a child starting 12/13/2026 and finishing 12/14/2026. Add items highlighted the child Start field and section in red and displayed an explanatory clickable list. The summary link returned to that field. Invalid additions left the CSV at two records. Correcting Start to 12/14/2026 cleared the highlights; Add items saved the two new rows. CSV readback confirmed four total records, the corrected date, proper parent ID and retained predecessor link. No real project or live provider operation was used.
+
+**Build and delivery:** 0.4.9 packaging succeeded. Fifteen runtime files and package metadata match. Installation completed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe; installed app.asar/build equality, ready marker and both shortcut targets were verified. The isolated test window was closed. Real project files and committed example bytes are unchanged.
+
+**Publication state:** intentionally not performed. No GitHub write, local commit or staging was made for this repair. Await a new user instruction before committing or pushing these local changes.
+
+
+### December 15 2026 Stable typed dates in 0.4.10
+
+**Recorded after the preceding interrupted turn.** The user reported dates randomly skipping forward or clearing while typing. Native date-segment controls were being refreshed as form constraints changed, which could discard partial keyboard entry.
+
+**Repair:** public/date-input.js supplies ordinary MM/DD/YYYY text inputs with separate calendar buttons. lib/date-format.mjs parses complete, real American dates into ISO storage values. Partial text is never rewritten while typing. Date constraints and disabled states update only when changed; the calendar chooser is excluded from the submitting form so it cannot create an inaccessible hidden-field validation failure. Both the hierarchy builder and the focused Add/Edit forms use the same controller. Required dates, impossible dates, milestone limits and shared project validation remain enforced.
+
+**Automated/build verification:** 80/80 tests passed, including two date-parser regression tests covering partial years, leap days, rollover and invalid date order. Syntax and all 237 literal UI references passed. The 0.4.10 folder build succeeded; sixteen runtime source files and package metadata matched the source.
+
+**Native verification:** packaged 0.4.10 with an isolated synthetic profile. In a new milestone Reporting date, typing 12/, pausing, backspacing to 12, then entering /22/20 and 26 retained the exact partial text and focused field. Completing 12/22/2026 did not advance automatically. The calendar button opened the native chooser; selecting December 23 displayed 12/23/2026, and Add items saved reportingDate 2026-12-23 in CSV. In quick Add task, Start 12/15/2026 was accepted. Finish 02/30/2027 produced Enter a valid date as MM/DD/YYYY, retained the text and left the two-record CSV unchanged. Replacing it with 12/16/, pausing, then entering 2026 saved a third record; CSV readback confirmed start 2026-12-15 and finish 2026-12-16.
+
+**Interrupted delivery:** physical Escape stopped Computer Use during QA-window closure. No installation of 0.4.10 was completed; the installed app remained 0.4.9. The source/build remained local and uncommitted. The next user message added completion-dependency validation; the tested date controller was retained for combined delivery in 0.4.11. No real project or live provider call was used.
+
+
+### December 15 2026 Completion prerequisites and combined local delivery in 0.4.11
+
+**Request and reproduction:** the user reported that a task could be marked Complete while its prerequisites remained incomplete. Reproducing against the earlier validator with Build the prototype at 100% and its predecessor Design the prototype at 60% returned PASS with zero errors. Date sequencing alone did not check reported completion.
+
+**Repair:** lib/project.mjs now produces COMPLETION_DEPENDENCY errors on 100% items whose prerequisites are unfinished, missing or cyclic. It follows transitive prerequisites, dependencies inherited from containing tasks/milestones, and all child work within prerequisite containers. Partial progress remains permitted. A summary requires every child complete, so weighted floating-point rounding cannot hide unfinished work. lib/workspace.mjs normalizes percentages to CSV precision before validation, closing the near-100%-rounding bypass. Shared acceptance checks enforce the rule for HTTP, model tools, single edits and grouped additions. Lowering a prerequisite while a successor remains complete is rejected with instructions to reopen that successor first. Existing imported violations are surfaced without rewriting their CSV on open.
+
+**Interface:** the register checks completion before saving, names unfinished prerequisites beside the affected progress control, and restores both the checkbox and the numeric value after rejection. Imported invalid leaf completion displays Reopen · 100% reported; invalid summary completion displays Completion needs review. Progress findings navigate to the visible control, including the checkbox when the percentage is hidden. Server model instructions explain completion eligibility. The 0.4.10 typed-date controller and 0.4.9 visible validation highlights remain included.
+
+**Automated verification:** 89/89 tests pass. Nine new completion tests cover direct/transitive/inherited dependencies, cycles and missing records, prerequisite container children, partial progress, CSV precision, reopen ordering, model/HTTP writes, grouped all-or-nothing additions, imported violations and finding navigation. Existing date, hierarchy, persistence, security and mocked provider tests pass. No live provider operation was performed.
+
+**Native verification:** actual packaged 0.4.11 with a separate synthetic project. A predecessor began at 50% and its dependent at 0%. Checking Complete rejected the change, restored unchecked/0%, and named the 50% prerequisite inline. Entering 100 and pressing Enter produced the same rejection and restoration. SHA-256 readback proved CSV bytes unchanged after each rejection. Completing the predecessor then the dependent saved both at 100% with a Complete milestone rollup; CSV readback verified both records. Unchecking the predecessor was rejected with a Reopen 1.2 Dependent task message; CSV bytes again remained unchanged. Reopening the dependent first then the predecessor succeeded, and final CSV readback verified both at 0%.
+
+**Build and delivery:** 0.4.11 folder packaging succeeded. Sixteen runtime source files and package metadata match. Installation completed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe; the ready marker reports 0.4.11, installed app.asar equals the tested build, and Desktop/Start menu shortcuts target that executable. Syntax, all 237 literal UI references and git diff checks pass. The synthetic QA window was closed. Real project files and committed example bytes remain untouched.
+
+**Publication state and next action:** source, tests and this log remain local, unstaged, uncommitted and unpushed. Local/published 0.4.8 head 885d44dc6db13e1d01301338624cb3d577608246 is retained. The user can review 0.4.11 through the usual shortcut; publication remains on hold until a new instruction authorizes it. Binary releases remain deferred.
+
+
+### December 15 2026 Explicit item levels in validation messages in 0.4.12
+
+**Request:** the user found references such as Reopen 4 new mileston xyx confusing and requested Reopen (Milestone 4) newmileston xyx instead.
+
+**Change:** a shared itemReference formatter in lib/hierarchy.mjs renders (Milestone 4) title, (Task 3.1) title and (Subtask 1.1.2) title. lib/project.mjs applies it to reopen/completion errors, unfinished prerequisite lists, finish-to-start messages and milestone reporting-date references. Validation finding labels in public/app.js and calculated-field/builder repair guidance in lib/finding-navigation.mjs use the same format. Validation rules, navigation targets, stored IDs, hierarchy numbers and automatic persistence are unchanged. The earlier local repairs remain included.
+
+**Verification:** all 89 existing tests pass. The existing calculated-field message assertion was adjusted for the requested wording; no new tests were added for this presentation change. An in-memory synthetic reproduction returned Reopen (Milestone 4) newmileston xyx before making this change, and the corresponding completion finding named (Subtask 1.1.2) sub 2 (0% complete) and (Task 3.1) TASKS SK (0% complete). Syntax, all 237 literal UI references and git diff checks pass. The committed synthetic example bytes and validation hash remain unchanged. No real project or live provider call was used.
+
+**Build and delivery:** the 0.4.12 folder build succeeded. Sixteen runtime files and package metadata match source. The running installed 0.4.11 window was closed under the user's standing authorization, and 0.4.12 installed at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. The ready marker reports 0.4.12, installed app.asar matches the build, and Desktop/Start menu shortcuts target the stable executable. This wording change did not repeat native progress/date interaction checks; the earlier 0.4.11/0.4.10 observations remain recorded above. The installed app is closed after replacement and can be opened using its existing shortcut.
+
+**Publication and next action:** all repairs remain local, unstaged, uncommitted and unpushed. The explicit GitHub hold continues; source publication and binary release upload were intentionally not performed. Review the wording using the installed shortcut; await a new user instruction before publication.
+
+
+### December 15 2026 Item-linked files and notes in 0.5.0
+
+**Request:** tie existing durable documents and evidence to each register item, supply common Word/Excel defaults with additional types such as Casino .cas, and add item notes.
+
+**User workflow:** every saved milestone, task and subtask now has a Files & notes button and counts in the register. Its panel has a native multiple-file picker, Open, Show in folder and Unlink controls. Supplied filters cover common documents, Word, Excel, PDF, text/data and images, plus All files. Add a file type records a project-specific name and extensions, such as Casino simulations with .cas, .dat. Notes support multiline text, added/edited timestamps, Add note, Edit note and Remove note. Accepted record changes save immediately; unsuccessful saves retain entered note text. Notes/file associations follow stable item IDs across title/number changes.
+
+**Durable storage and compatibility:** Project.ea.json schema 4 stores itemRecords and custom fileTypes, with previous metadata backed up before changes. Scheduling remains in the existing eleven-column CSV, which a note or link change leaves byte-for-byte unchanged in the current format. Opening schema 1–3 projects preserves their files; the next accepted change upgrades metadata and backs up the original. Earlier app versions reject schema 4 rather than opening and silently dropping the new fields. Internal project files use relative links so they move with the project folder; external files retain absolute locations. Linking reads file metadata only and never copies or modifies the source document. Unlinking or removing an item preserves original files. Missing or moved files produce repair guidance when opened. Registered file IDs constrain Open/Show operations; executable/script links are retained but launch is blocked. File limits are 100 links and 100 notes per item, 10,000 characters per note, within the existing 2 MB project metadata limit.
+
+**Source:** lib/item-records.mjs handles built-in/custom filters, metadata validation, path resolution and model redaction. lib/workspace.mjs persists records with revision checks, external-change detection, locks, backups and atomic metadata replacement. server.mjs and desktop/main.cjs expose the native picker and registered-file actions. public/item-records.js supplies the panel; public/app.js, index.html and styles.css add the register controls. The read-only get_project model result includes notes and linked-file names/extensions with paths removed. Linked file contents are neither read nor sent to the model; document-content analysis is not implemented by this release.
+
+**Automated verification:** 99/99 tests pass. Eight new workspace cases exercise notes at all hierarchy levels, edit/remove/reopen, CSV preservation, metadata backups, relative and external links, duplicate selection, project relocation, missing links, invalid multi-file atomic rejection, stale revisions/locks, custom filters, files larger than the managed metadata cap, model path redaction, delayed schema migration, external/corrupt metadata preservation, item removal, registered-ID access and executable/relative-escape rejection. Two HTTP cases cover signed-out record operations, native filter order/selection/cancellation, ignoring caller-supplied arbitrary paths, registered Open/Show actions, and a project switch while the native picker is open. A Windows path-capitalization difference in the temporary test fixture was corrected using canonical root paths; all checks then passed. Existing security, scheduling, completion, persistence and mocked-provider tests pass. Syntax and all 276 literal UI references pass. Committed example bytes and validation hash remain unchanged.
+
+**Native verification limitation:** packaged 0.5.0 opened under an isolated .qa-data/native-0500-profile and loaded the synthetic Files and notes QA project, observed through the actual window accessibility state. The first register click returned failed to activate captured window. Refreshing selection and explicitly activating the freshly returned target produced the same error. Input automation stopped after that recovery failure. No note, custom type, picker, Open or Show action was verified through the actual UI. Those native checks remain outstanding; they must not be represented as passed. The isolated QA window/process remains running because closure through the helper was unavailable. No real project or live provider operation was used.
+
+**Build and delivery:** folder packaging succeeded at release/build-0.5.0/win-unpacked/Executive Assistant.exe. Eighteen runtime source files and package metadata match the source. Installation succeeded at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. The ready marker reports 0.5.0; installed/build app.asar equality and Desktop/Start menu targets are verified. The installed app's normal profile and real project files were not opened or changed by QA.
+
+**Publication and next action:** local source, tests and documentation remain unstaged, uncommitted and unpushed; the explicit GitHub hold continues. Verify adding/editing notes, native file selection, custom .cas filtering and Open/Show controls through the installed app when native interaction is available. Keep the known automation blocker distinct from the passing workspace/HTTP and installation checks.
+
+
+### December 15 2026 Authorized 0.5.0 source publication
+
+The user instructed push to git, lifting the earlier publication hold for the pending 0.4.9–0.5.0 work. Publication includes source, regression tests, README and this running log, with the native Files & notes verification limitation retained. The complete 99-test suite passed again. GitHub repository metadata confirms private jp-jpi/ea-local with main still at 885d44dc6db13e1d01301338624cb3d577608246 and push permission available. Command-line Git credentials remain unavailable; a noninteractive check failed without prompting, so publication uses the connected GitHub account. Generated runtimes, ignored QA data, credentials and real project files remain excluded. Remote publication/readback verification is pending and will be recorded after it succeeds.

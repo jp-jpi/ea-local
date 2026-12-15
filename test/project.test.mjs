@@ -58,3 +58,30 @@ test('dependencies permit the predecessor finish date and later, but reject an e
   project.tasks.at(-1).reportingDate = '2026-12-07';
   assert.equal(validateProject(project).findings.find(f => f.rule === 'FS_DEPENDENCY' && f.taskId === 'M-SECOND').field, 'reportingDate');
 });
+
+
+test('100% progress requires completed predecessors while partial progress remains allowed', () => {
+  const project = getSample('baseline'), successor = project.tasks.find(t => t.id === 'T-03'); successor.progress = 1;
+  let finding = validateProject(project).findings.find(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === successor.id); assert.equal(finding.field, 'progress'); assert.match(finding.message, /Design the prototype.*60% complete/);
+  successor.progress = .99; assert.ok(!validateProject(project).findings.some(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === successor.id));
+  successor.progress = 1; project.tasks.find(t => t.id === 'T-02').progress = 1; assert.equal(validateProject(project).errors, 0);
+  successor.dependsOn = ['MISSING']; finding = validateProject(project).findings.find(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === successor.id); assert.match(finding.message, /MISSING.*missing predecessor/);
+});
+
+test('completion follows transitive prerequisites and cannot bypass a dependency cycle', () => {
+  const project = getSample('baseline'); project.tasks.find(t => t.id === 'T-01').progress = 0; project.tasks.find(t => t.id === 'T-02').progress = 1; project.tasks.find(t => t.id === 'T-03').progress = 1;
+  const finding = validateProject(project).findings.find(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === 'T-03'); assert.match(finding.message, /Confirm scope/);
+  project.tasks.find(t => t.id === 'T-01').progress = 1; assert.ok(!validateProject(project).findings.some(f => f.rule === 'COMPLETION_DEPENDENCY'));
+  project.tasks.find(t => t.id === 'T-01').dependsOn = ['T-03']; const result = validateProject(project); assert.ok(result.findings.some(f => f.rule === 'DEPENDENCY_CYCLE')); assert.ok(result.findings.some(f => f.rule === 'COMPLETION_DEPENDENCY' && /dependency cycle/.test(f.message)));
+});
+
+test('completion honors inherited milestone dependencies and requires all prerequisite child work', () => {
+  const sample = getSample('baseline'), goal = sample.tasks[0], predecessor = { ...sample.tasks[1], progress: 0 };
+  const second = { ...goal, id: 'M-SECOND', title: 'Dependent milestone', dependsOn: [predecessor.id] }, child = { ...sample.tasks[1], id: 'T-CHILD', parentId: second.id, start: '2026-12-20', finish: '2026-12-20', progress: 1 };
+  const project = { ...sample, tasks: [goal, predecessor, second, child] };
+  assert.ok(validateProject(project).findings.some(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === child.id));
+  predecessor.progress = 1; assert.equal(validateProject(project).errors, 0);
+  const unfinished = { ...child, id: 'T-UNFINISHED', start: '2026-12-21', finish: '2026-12-21', progress: 0 }, successor = { ...child, id: 'T-AFTER', parentId: goal.id, start: '2026-12-22', finish: '2026-12-22', dependsOn: [second.id] }; project.tasks.push(unfinished, successor);
+  assert.match(validateProject(project).findings.find(f => f.rule === 'COMPLETION_DEPENDENCY' && f.taskId === successor.id).message, /Dependent milestone.*child work incomplete/);
+  unfinished.progress = 1; assert.equal(validateProject(project).errors, 0);
+});
