@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 15 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.5.0**, local development | Item-linked files, custom file types and dated editable notes. Prior completion, date and validation repairs remain included. |
-| GitHub transfer | **Publication authorized on December 15; in progress** | The user’s current push to git instruction lifts the earlier hold. Reviewed source/log for 0.4.9–0.5.0 is being published through the connected GitHub account. Remote verification remains pending. |
+| GitHub transfer | **0.5.0 published to private main** | [0008515](https://github.com/jp-jpi/ea-local/commit/0008515cb76c645238590f04976542417f7d14d2) includes pending 0.4.9–0.5.0 source/log work. All 24 uploaded blob IDs and the full 47-file tree match the reviewed index. Remote branch/files and local alignment verified. This documentation follow-up records completed publication. |
 | Desktop delivery | **0.5.0 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/build archive equality and both shortcut targets verified. |
 | Build | 0.5.0 folder build succeeds | release/build-0.5.0/win-unpacked/Executive Assistant.exe. Eighteen runtime files and package metadata match. |
 | Item files and notes | Durable schema 4 project metadata | Project.ea.json stores notes, links and custom filters; CSV format remains unchanged. Prior metadata is backed up. Files stay at their linked locations. |
@@ -27,7 +27,7 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | No live account/model run for this repair. |
 | Existing user data | Real project files untouched | Only synthetic QA records changed. Committed example unchanged. |
 
-**Immediate next action:** finish the authorized GitHub publication and verify the remote commit/tree. Actual native Files & notes interaction remains open after the window-activation failure.
+**Immediate next action:** verify the installed Files & notes panel through the existing shortcut. Source is installed and published; native interaction remains open after the window-activation failure.
 
 ## Next verification steps
 
@@ -35,7 +35,7 @@ This local application log is separate from the EA governance Development Log an
 2. In Task register, select Files & notes for a milestone, task or subtask. Add and edit a note; confirm counts and saved metadata, then reopen the project.
 3. Link a document with the native picker, use Open and Show in folder, and add a Casino simulations filter with .cas. Confirm links survive reopening and originals remain unchanged.
 4. Native behavior checks are outstanding because Computer Use could not activate the captured window after recovery. Workspace/HTTP persistence and access checks passed; do not record a native pass without observing the controls.
-5. Publish the reviewed 0.5.0 source and log under the user’s December 15 instruction; verify remote main, uploaded contents and local alignment. Binary release upload remains separate and deferred.
+5. Source publication and readback are complete. GitHub binary release upload remains separate and deferred.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -480,3 +480,10 @@ The reviewed hierarchy builder, focused shortcuts, grouped persistence, tests, R
 ### December 15 2026 Authorized 0.5.0 source publication
 
 The user instructed push to git, lifting the earlier publication hold for the pending 0.4.9–0.5.0 work. Publication includes source, regression tests, README and this running log, with the native Files & notes verification limitation retained. The complete 99-test suite passed again. GitHub repository metadata confirms private jp-jpi/ea-local with main still at 885d44dc6db13e1d01301338624cb3d577608246 and push permission available. Command-line Git credentials remain unavailable; a noninteractive check failed without prompting, so publication uses the connected GitHub account. Generated runtimes, ignored QA data, credentials and real project files remain excluded. Remote publication/readback verification is pending and will be recorded after it succeeds.
+
+
+### December 15 2026 Verified GitHub delivery of 0.5.0
+
+Source, tests, README and running log for the pending 0.4.9–0.5.0 work were published to private jp-jpi/ea-local main as 0008515cb76c645238590f04976542417f7d14d2, with prior head 885d44dc6db13e1d01301338624cb3d577608246 retained as its parent. All 24 changed/new file blob hashes match the reviewed staged bytes. The complete 47-file tree matches 3fc3c8d549b08f5209c5a898062cbec1031aa6c1. The remote branch, full recursive tree, immutable package version, Files & notes source and development-log limitation were read back and verified. A non-forced branch update required the expected old head. The exact GitHub commit object was reproduced locally and hash-verified before advancing main/origin-main; API-normalized UTC dates required retaining the existing -0700 Git commit timezone encoding. This documentation follow-up records completed delivery.
+
+**Result:** 0.5.0 is installed at the stable executable path and its source/log is on GitHub. All 99 tests pass, eighteen runtime files match the installed build, and 276 UI references are present. Native Files & notes interaction remains unverified because the computer-use helper could not activate the captured window; that limitation is preserved in the published record. Credentials, generated builds, ignored QA records and real project files were excluded; synthetic example bytes remain unchanged. No live provider run or binary release upload is claimed.
