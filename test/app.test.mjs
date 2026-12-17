@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, sign, randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, writeFile, mkdir, rename, readdir, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -312,7 +312,7 @@ test('HTTP model calls autosave requested changes without a save tool', async t 
       { status: 'completed', output: [answer('Saved and checked the register.')] }
     ]
   });
-  await h.request('/api/workspace/create', { name: 'Model Test', description: '', template: 'empty' });
+  await h.request('/api/workspace/create', { name: 'Model Test', description: '', template: 'empty', teams: [{ id: randomUUID(), name: 'Project team', members: [{ id: randomUUID(), name: 'Synthetic owner' }] }] });
   await h.login();
   const response = await h.request('/api/chat', { message: 'Add a synthetic milestone and task.', model: 'model-test', sampleId: 'workspace' });
   const events = (await response.text()).trim().split('\n').map(JSON.parse);
@@ -333,7 +333,7 @@ test('an accepted model change stays saved when its following response fails', a
       { status: 'incomplete', output: [] }
     ]
   });
-  await h.request('/api/workspace/create', { name: 'Interrupted Response', description: '', template: 'empty' }); await h.login();
+  await h.request('/api/workspace/create', { name: 'Interrupted Response', description: '', template: 'empty', teams: [{ id: randomUUID(), name: 'Project team', members: [{ id: randomUUID(), name: 'QA' }] }] }); await h.login();
   const response = await h.request('/api/chat', { message: 'Add the milestone.', model: 'model-test', sampleId: 'workspace' });
   const events = (await response.text()).trim().split('\n').map(JSON.parse);
   assert.equal(events.at(-1).type, 'error'); assert.equal(h.workspace.snapshot().dirty, false);

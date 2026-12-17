@@ -1,3 +1,4 @@
+import { teamSetup } from '../lib/teams.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -137,7 +138,7 @@ test('Gantt scales actual dates, renders containers, and escapes user labels', (
   const svg = ganttSvg(chart, '<img src=x onerror=alert(1)>'); assert.match(svg, /2027/); assert.match(svg, /week columns/); assert.match(svg, /&lt;script&gt;/); assert.doesNotMatch(svg, /<script|<img|<polygon/);
 });
 test('AI item additions, updates and removals save automatically using visible numbers', async t => {
-  const f = await fixture(t); const context = { workspace: f.workspace, access: {}, target: 'workspace' };
+  const f = await fixture(t); const roster = teamSetup({ tasks: [milestone] }); await f.workspace.saveTeams(roster); const context = { workspace: f.workspace, access: {}, target: 'workspace' };
   await executeProjectTool('add_task', { title: milestone.title, owner: milestone.owner, type: 'milestone', parent_id: '', reporting_date: milestone.reportingDate, start: '', finish: '', progress_percent: 0, depends_on: [] }, context);
   const added = await executeProjectTool('add_task', { title: task.title, owner: task.owner, type: task.type, parent_id: '1', start: task.start, finish: task.finish, progress_percent: 25, depends_on: [] }, context);
   assert.equal(added.state.dirty, false); assert.equal(added.result.autosave, true); assert.equal(added.result.project.tasks[1].number, '1.1'); assert.ok(!JSON.stringify(added.result).includes(f.parent));
@@ -281,6 +282,7 @@ test('adding child work cannot introduce a dependency error in an existing summa
 
 test('completion gates protect CSV and model writes, including precision rounding and reopening prerequisites', async t => {
   const f = await fixture(t); await f.workspace.addItems([milestone, task, { ...task, id: 'T-NEXT', title: 'Dependent task', start: task.finish, finish: '2027-01-06', progress: 0, dependsOn: [task.id] }]);
+  await f.workspace.saveTeams(teamSetup(f.workspace.snapshot().project));
   const before = await readFile(f.file('register')), revision = f.workspace.revision;
   for (const progress of [1, .99999999999]) await assert.rejects(f.workspace.saveTask('update', { id: 'T-NEXT', progress }), e => Boolean(e.fields.progress && /Inspect the prototype/.test(e.fields.progress)));
   await assert.rejects(executeProjectTool('update_task', { task_id: 'T-NEXT', progress_percent: 100 }, { workspace: f.workspace, access: {}, target: 'workspace' }), e => Boolean(e.fields.progress));

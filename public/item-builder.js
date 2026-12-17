@@ -1,3 +1,5 @@
+import { assignmentPicker } from '/team-ui.js';
+import { defaultAssignment } from '/teams.mjs';
 import { hierarchyProject, dependencyChoices, scopeChoices, descendantIds } from '/hierarchy.mjs';
 import { itemBatchErrors } from '/project.mjs';
 import { formatDate } from '/date-format.mjs';
@@ -54,7 +56,12 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
     const card = element('section', `builder-card builder-${record.type}`), heading = element('div', 'builder-card-heading'), title = element('h3'), fields = element('div', 'task-fields');
     card.dataset.builderItem = record.id; heading.append(title);
     if (remove) { const button = element('button', 'text-button', `Remove ${record.type}`); button.type = 'button'; button.addEventListener('click', remove); heading.append(button); }
-    fields.append(field(record, 'title', 'Title', 'text', true), field(record, 'owner', 'Owner (optional)', 'text', false, 150));
+    fields.append(field(record, 'title', 'Title', 'text', true));
+    const assigned = element('div', 'full-field'), assignmentError = element('span', 'field-error');
+    record.assignment ??= defaultAssignment(base.project.teams, project().tasks.find(t => t.id === record.parentId)?.assignment?.teamId);
+    const picker = assignmentPicker(assigned, base.project.teams, record.assignment, value => { record.assignment = value; clearErrors(); });
+    assignmentError.id = `${picker.control.id}-error`; picker.control.setAttribute('aria-describedby', assignmentError.id);
+    assigned.append(assignmentError); controls.get(record.id).set('assignment', { input: picker.control, error: assignmentError, wrapper: assigned }); fields.append(assigned);
     const note = element('p', 'file-help');
     if (record.type === 'milestone') fields.append(field(record, 'reportingDate', 'Reporting date', 'date', true));
     else fields.append(field(record, 'start', 'Start', 'date', true), field(record, 'finish', 'Finish', 'date', true));
@@ -110,7 +117,7 @@ export function createItemBuilder({ getWorkspace, save, onSaved }) {
     const targets = builderFindingTargets(project(), errors), summary = $('builderErrorSummary');
     if (!targets.length) { $('builderError').textContent = message || 'The additions could not be saved. Try again or reopen Add Item.'; $('builderError').scrollIntoView({ block: 'center' }); return; }
     const heading = element('strong', '', `Correct ${targets.length === 1 ? 'this issue' : `these ${targets.length} issues`} before adding items. Nothing has been added.`), list = element('ul');
-    const names = { title: 'Title', owner: 'Owner', start: 'Start', finish: 'Finish', reportingDate: 'Reporting date', dependsOn: 'Dependencies', parentId: 'Parent', id: 'Identifier', progress: 'Progress', type: 'Level' };
+    const names = { title: 'Title', owner: 'Assigned to', assignment: 'Assigned to', start: 'Start', finish: 'Finish', reportingDate: 'Reporting date', dependsOn: 'Dependencies', parentId: 'Parent', id: 'Identifier', progress: 'Progress', type: 'Level' };
     let first;
     for (const target of targets) {
       const card = cards.get(target.itemId), field = controls.get(target.itemId)?.get(target.field); let control;

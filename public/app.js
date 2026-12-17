@@ -1,3 +1,5 @@
+import { defaultAssignment } from '/teams.mjs';
+import { createTeams, rosterEditor, assignmentPicker } from '/team-ui.js';
 import { ganttSvg } from '/gantt.mjs';
 import { hierarchyProject, dependencyChoices, scopeChoices, descendantIds, milestoneFor, dateValue, itemReference } from '/hierarchy.mjs';
 import { formatDate, formatTimestamp } from '/date-format.mjs';
@@ -10,6 +12,7 @@ import { createDriveProjects, usesDriveFolder } from '/drive-projects.js';
 const $ = id => document.getElementById(id);
 let session, workspace, selectedProject, busy = false, controller, currentTab = 'timeline', hasModels = false, editingTask = null, editorRevision;
 let selectedDependencies = new Set();
+let newTeamEditor, taskAssignment;
 let selectedSource = 'baseline', saving = false;
 let savedProjects = { projects: [], warning: null, restoreError: null };
 let quickLevel = null, quickParent = null;
@@ -17,6 +20,7 @@ const fieldIds = EDITOR_FIELDS;
 const projectTabs = ['timeline', 'register', 'records'];
 const itemRecords = createItemRecords({ getWorkspace: () => selectedSource === 'workspace' ? workspace : null, runAction: workspaceAction });
 const driveProjects = createDriveProjects({ getWorkspace: () => selectedSource === 'workspace' ? workspace : null, getProjects: () => savedProjects, getBusy: () => busy, runAction: workspaceAction, refreshList: refreshProjectLibrary, openNewProject });
+const teamsUI = createTeams({ getWorkspace: () => isWorkspace() ? workspace : null, getBusy: () => busy, runAction: workspaceAction });
 function applyAIVisibility(visible) {
   if (typeof visible !== 'boolean') return;
   const active = document.activeElement;
@@ -29,7 +33,8 @@ if (window.eaDesktop) {
   window.eaDesktop.onAIVisibilityChange(applyAIVisibility);
   window.eaDesktop.getAIVisibility().then(applyAIVisibility).catch(() => {});
 }
-for (const id of Object.values(fieldIds)) {
+for (const id of [...new Set(Object.values(fieldIds))]) {
+  if (id === 'taskAssignment') continue;
   const error = document.createElement('span'); error.id = `${id}Error`; error.className = 'field-error'; error.setAttribute('aria-live', 'polite');
   $(id).after(error); $(id).setAttribute('aria-describedby', error.id);
 }
@@ -61,7 +66,7 @@ function setBusy(value) {
   itemRecords.setBusy(value);
   $('send').disabled = value || !session?.connected || !hasModels;
   $('stop').classList.toggle('hidden', !controller); $('send').classList.toggle('hidden', Boolean(controller));
-  for (const id of ['projectMenu', 'model', 'newChat', 'signIn', 'signOut', 'refreshModels', 'preview', 'accountChoice', 'createProject', 'applyTask', 'removeTask', 'cancelTask', 'cancelProject']) $(id).disabled = value;
+  for (const id of ['projectMenu', 'model', 'newChat', 'signIn', 'signOut', 'refreshModels', 'preview', 'accountChoice', 'createProject', 'applyTask', 'removeTask', 'cancelTask', 'cancelProject', 'teamsCancel', 'teamsSave']) $(id).disabled = value;
   for (const button of document.querySelectorAll('[data-source]')) button.disabled = value;
   updateControls();
 }
@@ -135,7 +140,7 @@ function renderProject(result, source = 'local_preview') {
     const byId = new Map((selectedProject?.tasks ?? []).map(t => [t.id, t]));
     const dependencies = task.dependsOn.map(id => { const item = byId.get(id); return item ? `${item.number} ${item.title}` : 'Missing predecessor'; }).join('; ');
     const cells = [task.owner || 'Unassigned', task.type === 'milestone' ? '—' : task.start ? formatDate(task.start) : task.isSummary ? 'From children' : 'Unknown', task.type === 'milestone' ? `${formatDate(task.reportingDate)} · reporting` : task.finish ? formatDate(task.finish) : task.isSummary ? 'From children' : 'Unknown'];
-    cells.forEach((value, i) => { const td = document.createElement('td'); td.textContent = value; td.dataset.fields = ['owner', 'start', 'finish reportingDate'][i]; tr.append(td); });
+    cells.forEach((value, i) => { const td = document.createElement('td'); td.textContent = value; td.dataset.fields = ['owner assignment', 'start', 'finish reportingDate'][i]; tr.append(td); });
     tr.append(progressCell(task, result));
     const dependencyCell = document.createElement('td'); dependencyCell.textContent = dependencies || '—'; dependencyCell.dataset.fields = 'dependsOn'; tr.append(dependencyCell);
     const recordsCell = document.createElement('td');
@@ -197,6 +202,7 @@ function progressCell(task, result) {
     if (!cell.isConnected || workspace?.files.project !== projectFile) return;
     if (busy) { error.textContent = 'Another change is saving. Try this progress change again.'; return; }
     if (progress === task.progress) return;
+    if (!workspace.project.teams) { checkbox.checked = task.progress === 1; percentage.hidden = checkbox.checked; input.value = Number((task.progress * 100).toFixed(6)); teamsUI.open(); return; }
     const retainFocus = form.contains(document.activeElement);
     try {
       const fields = taskChangeErrors(workspace.project, { ...task, progress }, 'update');
@@ -221,7 +227,7 @@ async function preview() {
 }
 async function workspaceAction(action, body = {}, { clearChat = false, message } = {}) {
   if (busy) return;
-  saving = ['save-task', 'add-items', 'task', 'remove-task', 'save', 'item-record', 'link-files', 'file-type', 'copy-to-drive'].includes(action);
+  saving = ['save-task', 'add-items', 'task', 'remove-task', 'save', 'item-record', 'link-files', 'file-type', 'copy-to-drive', 'teams'].includes(action);
   setBusy(true);
   try {
     const result = await post(`/api/workspace/${action}`, { expectedRevision: workspace?.revision, ...body });
@@ -262,6 +268,7 @@ function highlightFindingField(field, finding, message) {
 }
 function navigateFinding(finding) {
   if (busy) return;
+  if (isWorkspace() && !teamsUI.ready(() => navigateFinding(finding))) return;
   const target = findingTarget(selectedProject, finding), editable = isWorkspace();
   selectTab('register');
   const ids = target.itemIds || [target.itemId || target.parentId || finding.taskId];
@@ -293,7 +300,7 @@ function showTaskErrors(fields, summary = 'Correct the highlighted fields.') {
 }
 function taskCandidate() {
   let id = editingTask || 'R-PREVIEW'; while (!editingTask && workspace.project.tasks.some(t => t.id === id)) id += '-NEW';
-  return { id, title: $('taskTitle').value.trim(), owner: $('taskOwner').value.trim(), type: $('taskType').value, parentId: $('taskType').value === 'milestone' ? null : $('taskParent').value || null,
+  return { id, title: $('taskTitle').value.trim(), owner: '', assignment: taskAssignment?.value(), type: $('taskType').value, parentId: $('taskType').value === 'milestone' ? null : $('taskParent').value || null,
     reportingDate: $('taskType').value === 'milestone' ? readDateInput($('taskReportingDate')) : '', start: $('taskType').value === 'milestone' ? '' : readDateInput($('taskStart')), finish: $('taskType').value === 'milestone' ? '' : readDateInput($('taskFinish')), progress: editingTask ? workspace.project.tasks.find(task => task.id === editingTask).progress : 0, dependsOn: [...selectedDependencies] };
 }
 function editorProject() {
@@ -338,6 +345,7 @@ function refreshTaskContext(parentId = $('taskParent').value) {
 }
 function openTaskEditor(task = null, { level, parentId } = {}) {
   if (busy || !isWorkspace()) return;
+  if (!teamsUI.ready(() => openTaskEditor(task ? workspace.project.tasks.find(t => t.id === task.id) : null, { level, parentId }))) return;
   editingTask = task?.id || null; editorRevision = workspace.revision;
   quickLevel = !task && level ? level : null; quickParent = quickLevel ? workspace.project.tasks.find(item => item.id === parentId) : null;
   $('taskForm').reset(); clearTaskErrors(); selectedDependencies = new Set(task?.dependsOn || []);
@@ -345,7 +353,9 @@ function openTaskEditor(task = null, { level, parentId } = {}) {
   $('taskDialogTitle').textContent = task ? `Edit ${task.type} ${task.number}` : quickLevel ? `Add ${quickLevel}` : 'Add Item';
   $('taskType').closest('label').classList.toggle('hidden', Boolean(quickLevel)); $('taskType').disabled = Boolean(quickLevel);
   $('taskPlacement').classList.toggle('hidden', !quickParent); $('taskPlacement').textContent = quickParent ? `Within ${quickParent.type} ${quickParent.number}: ${quickParent.title}` : '';
-  $('taskTitle').value = task?.title || ''; $('taskOwner').value = task?.owner || '';
+  $('taskTitle').value = task?.title || '';
+  taskAssignment = assignmentPicker($('taskAssignmentHost'), workspace.project.teams, task?.assignment || defaultAssignment(workspace.project.teams, workspace.project.tasks.find(t => t.id === parentId)?.assignment?.teamId), clearTaskErrors, { id: 'taskAssignment' });
+  taskAssignment.control.setAttribute('aria-describedby', 'taskAssignmentError');
   $('taskType').value = task?.type || level || (workspace.project.tasks.some(t => t.type === 'milestone') ? 'task' : 'milestone'); setDateInputValue($('taskReportingDate'), task?.reportingDate || ''); setDateInputValue($('taskStart'), task?.type === 'milestone' ? '' : task?.start || ''); setDateInputValue($('taskFinish'), task?.type === 'milestone' ? '' : task?.finish || '');
   $('taskSaveHelp').textContent = 'Valid changes save automatically when you finish this item.';
   $('applyTask').textContent = task ? 'Done' : 'Add item';
@@ -418,13 +428,16 @@ async function sendMessage(message) {
 }
 $('projectMenu').addEventListener('click', async () => { $('projectsDialog').showModal(); try { await refreshProjectLibrary(); } catch (error) { $('projectListStatus').textContent = error.message; } });
 $('closeProjects').addEventListener('click', () => $('projectsDialog').close());
-function openNewProject(storage = 'local') { $('projectsDialog').close(); $('projectForm').reset(); $('projectStorage').value = storage; $('projectFormError').textContent = ''; $('projectDialog').showModal(); driveProjects.refresh(); }
+function openNewProject(storage = 'local') { $('projectsDialog').close(); $('projectForm').reset(); newTeamEditor = rosterEditor($('newProjectTeams'), [{ id: crypto.randomUUID(), name: 'Project team', members: [] }]); $('projectStorage').value = storage; $('projectFormError').textContent = ''; $('projectDialog').showModal(); driveProjects.refresh(); }
 $('newProject').addEventListener('click', () => openNewProject());
 $('cancelProject').addEventListener('click', () => $('projectDialog').close());
 $('projectForm').addEventListener('submit', async event => {
   event.preventDefault();
-  try { const result = await workspaceAction('create', { name: $('newProjectName').value, description: $('newProjectDescription').value, template: $('projectTemplate').value, storage: $('projectStorage').value }, { clearChat: true, message: $('projectStorage').value === 'google-drive' ? 'Project created in your Drive folder. Google Drive for desktop handles cloud sync.' : 'Project files created. Use Show folder to find them in File Explorer.' }); if (result && !result.canceled) $('projectDialog').close(); }
+  const teamError = newTeamEditor?.validate(); if (teamError) { $('projectFormError').textContent = teamError; return; }
+  newTeamEditor?.setDisabled(true);
+  try { const result = await workspaceAction('create', { name: $('newProjectName').value, description: $('newProjectDescription').value, template: $('projectTemplate').value, storage: $('projectStorage').value, teams: newTeamEditor.value() }, { clearChat: true, message: $('projectStorage').value === 'google-drive' ? 'Project created in your Drive folder. Google Drive for desktop handles cloud sync.' : 'Project files created. Use Show folder to find them in File Explorer.' }); if (result && !result.canceled) $('projectDialog').close(); }
   catch (error) { $('projectFormError').textContent = error.message; }
+  finally { newTeamEditor?.setDisabled(false); }
 });
 $('openProject').addEventListener('click', async () => { try { const result = await workspaceAction('import', {}, { clearChat: true, message: 'Project added to your list.' }); if (result?.workspace) $('projectsDialog').close(); } catch (error) { $('projectListStatus').textContent = error.message; notice(error.message); } });
 $('refreshProject').addEventListener('click', () => workspaceAction('reload', {}, { clearChat: true, message: 'Project refreshed from disk.' }).catch(error => notice(error.message)));
@@ -440,7 +453,7 @@ async function chooseProjectSource(source) {
 for (const button of document.querySelectorAll('[data-source]')) button.addEventListener('click', () => chooseProjectSource(button.dataset.source));
 for (const [id, key] of [['showFolder', 'folder'], ['openRegister', 'register'], ['openGantt', 'gantt']]) $(id).addEventListener('click', () => workspaceAction('file', { key }).catch(error => notice(error.message)));
 const itemBuilder = createItemBuilder({ getWorkspace: () => workspace, save: (items, revision) => workspaceAction('add-items', { items, expectedRevision: revision }, { message: 'Items added and saved automatically.' }), onSaved: changed => { selectTab('register'); if (!changed) notice('Milestone selected. No new items were added.', 'success'); } });
-$('addItem').addEventListener('click', () => { if (!busy && isWorkspace()) itemBuilder.open(); });
+$('addItem').addEventListener('click', () => { if (!busy && isWorkspace() && teamsUI.ready(() => itemBuilder.open())) itemBuilder.open(); });
 $('findingOpenCsv').addEventListener('click', () => workspaceAction('file', { key: 'register' }).catch(error => notice(error.message)));
 $('findingReload').addEventListener('click', () => $('refreshProject').click());
 $('findingBack').addEventListener('click', () => revealControl($('findingsHeading')));
