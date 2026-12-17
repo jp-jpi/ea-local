@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 16 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.5.1** | Files & notes is a project tab with explicit item selection, hierarchy context and contextual register shortcuts. Prior features remain included. |
-| GitHub transfer | **0.5.1 publication in progress** | Prior 0.5.0 source/log published as 0008515; main at 1bf2df8a59c895a3a199d41030b8b39af49ff63d. The reviewed tab update/log is being published under the existing GitHub delivery direction. Remote readback remains pending. |
+| GitHub transfer | **0.5.1 published to private main** | [4841e76](https://github.com/jp-jpi/ea-local/commit/4841e76153e9762bf9f9aafad2dc450966c667b3) contains the tab update/log. Eight changed blob hashes and the full 47-file tree match the reviewed index; remote branch/source and local alignment verified. This documentation follow-up records completed delivery. |
 | Desktop delivery | **0.5.1 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/build archive equality and both shortcut targets verified. Normal app reopened its remembered project and is left on Files & notes. |
 | Build | 0.5.1 folder build succeeds | release/build-0.5.1/win-unpacked/Executive Assistant.exe. Eighteen runtime files and package metadata match. |
 | Item files and notes | Durable schema 4 project metadata | Project.ea.json stores notes, links and custom filters; CSV format remains unchanged. Prior metadata is backed up. Files stay at their linked locations. |
@@ -27,14 +27,14 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | No live account/model run for this repair. |
 | Existing user data | Real project files untouched | Only synthetic QA records changed. Committed example unchanged. |
 
-**Immediate next action:** finish GitHub publication/readback of the installed 0.5.1 update, then use the Files & notes tab to select an item's records. The requested native tab/association checks are complete.
+**Immediate next action:** use the installed Files & notes tab to select an item's records. Version 0.5.1 is installed and published; the requested native tab/association checks are complete.
 
 ## Next verification steps
 
 1. Use the installed **0.5.1** Files & notes tab. Choose an associated item or follow its shortcut from Task register; the selected level/number/title and full hierarchy identify the destination.
 2. The requested tab, selection, draft separation, note-save association, register shortcut and scrolling checks passed in the packaged app. Further checks are needed only for new failures or changes.
 3. Native file-picker/Open/Show and custom-filter entry were not replayed for this layout-only release; their earlier HTTP/workspace checks remain recorded. No live provider run is claimed.
-4. Finish source publication and verify remote main/tree and local alignment. GitHub binary release upload remains separate and deferred.
+4. Source publication/readback and local alignment are complete. GitHub binary release upload remains separate and deferred.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -505,3 +505,10 @@ The final packaged build was restarted after a scrolling adjustment. Register co
 **Build and delivery:** final folder packaging succeeded. Eighteen runtime files and package metadata match source; the installed app.asar matches that build and the ready marker reports 0.5.1. Desktop/Start menu shortcuts retain the stable executable at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. No schema migration or actual file-content operation was added by this layout update.
 
 **Publication:** the source and this running log are being published through the connected GitHub account to keep the existing project repository aligned. Remote main was confirmed at 1bf2df8a59c895a3a199d41030b8b39af49ff63d with private visibility and push access. Publication/readback results will be recorded after completion; generated builds, local QA data, credentials and user records remain excluded.
+
+
+### December 16 2026 Verified GitHub delivery of 0.5.1
+
+The reviewed Files & notes tab, item selector/context, draft handling, version metadata, README and running log were published to private jp-jpi/ea-local main as 4841e76153e9762bf9f9aafad2dc450966c667b3, with prior 1bf2df8a59c895a3a199d41030b8b39af49ff63d retained as parent. All eight changed blob hashes and the complete 47-file tree match the staged source, tree b49390d46ae09f452b4b4a669b52bb732e35262c. Remote main, recursive tree and immutable tab HTML/controller readback were verified. The exact GitHub commit object was hash-verified locally before aligning main/origin-main. This documentation follow-up records completed publication.
+
+**Result:** 0.5.1 is installed at the stable executable path and its source/log is published. All 99 existing tests pass; eighteen runtime files match the build/installation and all 300 literal UI references are present. Native checks confirmed three project tabs, explicit item selection, complete hierarchy, separate item records and drafts, correct-item note saving/readback, saved state after restart, matching register shortcut and sticky context. The normal installed app has its remembered project open on Files & notes with no item selected. No normal-project data, committed example, live provider operation or release binary was changed/uploaded by these checks.
