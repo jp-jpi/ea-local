@@ -6,6 +6,7 @@ import { EDITOR_FIELDS, findingTarget } from '/finding-navigation.mjs';
 import { createItemBuilder } from '/item-builder.js';
 import { enhanceDateInput, readDateInput, setDateInputValue, setDateMaximum, setDateDisabled } from '/date-input.js';
 import { createItemRecords } from '/item-records.js';
+import { createDriveProjects, usesDriveFolder } from '/drive-projects.js';
 const $ = id => document.getElementById(id);
 let session, workspace, selectedProject, busy = false, controller, currentTab = 'timeline', hasModels = false, editingTask = null, editorRevision;
 let selectedDependencies = new Set();
@@ -15,6 +16,7 @@ let quickLevel = null, quickParent = null;
 const fieldIds = EDITOR_FIELDS;
 const projectTabs = ['timeline', 'register', 'records'];
 const itemRecords = createItemRecords({ getWorkspace: () => selectedSource === 'workspace' ? workspace : null, runAction: workspaceAction });
+const driveProjects = createDriveProjects({ getWorkspace: () => selectedSource === 'workspace' ? workspace : null, getProjects: () => savedProjects, getBusy: () => busy, runAction: workspaceAction, refreshList: refreshProjectLibrary, openNewProject });
 function applyAIVisibility(visible) {
   if (typeof visible !== 'boolean') return;
   const active = document.activeElement;
@@ -47,9 +49,12 @@ function updateControls() {
   for (const button of document.querySelectorAll('[data-workspace-action]')) button.disabled = busy || !isWorkspace();
   for (const button of document.querySelectorAll('[data-finding-action]')) button.disabled = busy;
   $('registerHint').textContent = isWorkspace() ? 'Edit progress here. Parent progress calculates from child items. Changes save automatically.' : 'Sample hierarchy · read-only';
-  $('saveState').textContent = saving ? 'Saving…' : isWorkspace() ? `Saved automatically${workspace.savedAt ? ` · ${new Date(workspace.savedAt).toLocaleTimeString()}` : ''}` : 'Read-only sample';
+  const drive = isWorkspace() && usesDriveFolder(workspace, savedProjects.drive);
+  $('saveState').textContent = saving ? 'Saving…' : isWorkspace() ? `${drive ? 'Saved to Drive folder' : 'Saved automatically'}${workspace.savedAt ? ` · ${new Date(workspace.savedAt).toLocaleTimeString()}` : ''}` : 'Read-only sample';
+  if (isWorkspace()) $('projectKind').textContent = drive ? 'Google Drive folder' : 'Local files';
   for (const button of document.querySelectorAll('[data-project-id]')) button.disabled = busy || button.dataset.available !== 'true';
   $('retryFileUpdates').classList.toggle('hidden', !workspace?.artifactError);
+  driveProjects.refresh();
 }
 function setBusy(value) {
   busy = value; document.body.classList.toggle('busy', value);
@@ -69,7 +74,7 @@ function applyProjectLibrary(value) {
     const row = document.createElement('li'), button = document.createElement('button'), name = document.createElement('strong'), location = document.createElement('small'), status = document.createElement('span');
     button.type = 'button'; button.className = 'saved-project'; button.dataset.projectId = entry.id; button.dataset.available = String(entry.available);
     name.textContent = entry.name; location.textContent = entry.folder; location.title = entry.folder;
-    status.textContent = !entry.available ? 'Unavailable — use Add existing project if its files moved' : entry.current ? 'Current project' : `Last opened ${formatTimestamp(entry.lastOpenedAt)}`;
+    status.textContent = `${entry.storage === 'google-drive' ? 'Google Drive folder · ' : ''}${!entry.available ? 'Unavailable — check the folder or Drive for desktop' : entry.current ? 'Current project' : entry.lastOpenedAt ? `Last opened ${formatTimestamp(entry.lastOpenedAt)}` : 'Available in your selected Drive folder'}`;
     button.setAttribute('aria-label', `Open ${entry.name}${entry.current ? ', current project' : ''}${entry.available ? '' : ', unavailable'}`);
     button.classList.toggle('current-project', entry.current); button.append(name, location, status); row.append(button); $('projectList').append(row);
     button.addEventListener('click', async () => {
@@ -216,7 +221,7 @@ async function preview() {
 }
 async function workspaceAction(action, body = {}, { clearChat = false, message } = {}) {
   if (busy) return;
-  saving = ['save-task', 'add-items', 'task', 'remove-task', 'save', 'item-record', 'link-files', 'file-type'].includes(action);
+  saving = ['save-task', 'add-items', 'task', 'remove-task', 'save', 'item-record', 'link-files', 'file-type', 'copy-to-drive'].includes(action);
   setBusy(true);
   try {
     const result = await post(`/api/workspace/${action}`, { expectedRevision: workspace?.revision, ...body });
@@ -413,11 +418,12 @@ async function sendMessage(message) {
 }
 $('projectMenu').addEventListener('click', async () => { $('projectsDialog').showModal(); try { await refreshProjectLibrary(); } catch (error) { $('projectListStatus').textContent = error.message; } });
 $('closeProjects').addEventListener('click', () => $('projectsDialog').close());
-$('newProject').addEventListener('click', () => { $('projectsDialog').close(); $('projectForm').reset(); $('projectFormError').textContent = ''; $('projectDialog').showModal(); });
+function openNewProject(storage = 'local') { $('projectsDialog').close(); $('projectForm').reset(); $('projectStorage').value = storage; $('projectFormError').textContent = ''; $('projectDialog').showModal(); driveProjects.refresh(); }
+$('newProject').addEventListener('click', () => openNewProject());
 $('cancelProject').addEventListener('click', () => $('projectDialog').close());
 $('projectForm').addEventListener('submit', async event => {
   event.preventDefault();
-  try { const result = await workspaceAction('create', { name: $('newProjectName').value, description: $('newProjectDescription').value, template: $('projectTemplate').value }, { clearChat: true, message: 'Project files created. Use Show folder to find them in File Explorer.' }); if (result && !result.canceled) $('projectDialog').close(); }
+  try { const result = await workspaceAction('create', { name: $('newProjectName').value, description: $('newProjectDescription').value, template: $('projectTemplate').value, storage: $('projectStorage').value }, { clearChat: true, message: $('projectStorage').value === 'google-drive' ? 'Project created in your Drive folder. Google Drive for desktop handles cloud sync.' : 'Project files created. Use Show folder to find them in File Explorer.' }); if (result && !result.canceled) $('projectDialog').close(); }
   catch (error) { $('projectFormError').textContent = error.message; }
 });
 $('openProject').addEventListener('click', async () => { try { const result = await workspaceAction('import', {}, { clearChat: true, message: 'Project added to your list.' }); if (result?.workspace) $('projectsDialog').close(); } catch (error) { $('projectListStatus').textContent = error.message; notice(error.message); } });

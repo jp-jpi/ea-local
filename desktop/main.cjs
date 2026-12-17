@@ -1,6 +1,6 @@
 const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require('electron');
 const path = require('node:path');
-const { readFile, writeFile, rename, mkdir } = require('node:fs/promises');
+const { readFile, writeFile, rename, mkdir, readdir, lstat } = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 
 // Preserve the existing account-registration folder across the display-name change.
@@ -40,6 +40,16 @@ async function openManagedPath(file) {
   const error = await shell.openPath(file);
   if (error) throw new Error(`Windows could not open this project location: ${error}`);
 }
+async function findDriveDesktop() {
+  for (const base of [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean)) {
+    const root = path.join(base, 'Google', 'Drive File Stream');
+    try {
+      const versions = (await readdir(root, { withFileTypes: true })).filter(entry => entry.isDirectory() && !entry.isSymbolicLink() && /^\d+(?:\.\d+)+$/.test(entry.name)).sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
+      for (const version of versions) { const file = path.join(root, version.name, 'GoogleDriveFS.exe'); try { const info = await lstat(file); if (info.isFile() && !info.isSymbolicLink()) return file; } catch {} }
+    } catch {}
+  }
+  return null;
+}
 
 function safeExternal(url) {
   try {
@@ -68,6 +78,15 @@ else {
         async chooseProjectFile() {
           const result = await dialog.showOpenDialog(window, { title: 'Open Project.ea.json or Task Register.csv', defaultPath: app.getPath('documents'), properties: ['openFile'], filters: [{ name: 'EA project or task register', extensions: ['json', 'csv'] }] });
           return result.canceled ? null : result.filePaths[0];
+        },
+        async chooseDriveRoot() {
+          const result = await dialog.showOpenDialog(window, { title: 'Choose a synced Google Drive folder for EA projects', defaultPath: localApp?.driveProjects?.root || app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
+          return result.canceled ? null : result.filePaths[0];
+        },
+        async driveDesktopStatus() { return { installed: Boolean(await findDriveDesktop()) }; },
+        async openDriveDesktop() {
+          const file = await findDriveDesktop(); if (!file) throw new Error('Google Drive for desktop is not installed. Install it from Google, sign in, then select its synced folder.');
+          const error = await shell.openPath(file); if (error) throw new Error(`Google Drive for desktop could not start: ${error}`);
         },
         async chooseItemFiles(filters) {
           const result = await dialog.showOpenDialog(window, { title: 'Link existing files to this item', defaultPath: app.getPath('documents'), properties: ['openFile', 'multiSelections'], filters });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, readFile, writeFile, rm, realpath } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, mkdir, rename, readdir, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApplication } from '../server.mjs';
@@ -425,4 +425,35 @@ test('a native file picker result cannot attach to a different project after sel
   const h = await harness(t, { projectAccess: { chooseParent: async () => h.dataDir, chooseItemFiles: async () => { const file = path.join(h.dataDir, 'selected.cas'); await writeFile(file, 'test'); await h.workspace.create(h.dataDir, { name: 'Switched project', sampleId: 'baseline' }); return [file]; } } });
   await h.request('/api/workspace/create', { name: 'Original project', description: '', template: 'baseline' }); const state = h.workspace.snapshot();
   const result = await h.request('/api/workspace/link-files', { itemId: state.project.tasks[1].id, typeId: 'all', expectedRevision: state.revision }); assert.equal(result.status, 409); assert.deepEqual(h.workspace.snapshot().project.itemRecords, {});
+});
+
+test('Drive project configuration, portable copying and creation use only the chosen synced root', async t => {
+  let root = null, localChoosers = 0;
+  const h = await harness(t, { projectAccess: { chooseParent: async () => { localChoosers++; return h.dataDir; }, chooseDriveRoot: async () => root, driveDesktopStatus: async () => ({ installed: true }), openDriveDesktop: async () => {} } });
+  await h.request('/api/workspace/create', { name: 'Original local', description: '', template: 'baseline' });
+  assert.equal((await(await h.request('/api/workspace/drive-folder', {})).json()).canceled, true);
+  root = path.join(h.dataDir, 'Drive projects'); await mkdir(root);
+  assert.equal((await h.request('/api/workspace/drive-folder', {}, { 'x-ea-csrf': 'wrong' })).status, 403);
+  const configured = await(await h.request('/api/workspace/drive-folder', { root: 'C:\\ignored-unselected-folder' })).json(); assert.equal(configured.projects.drive.root, await realpath(root)); assert.equal(configured.projects.drive.available, true);
+  const original = h.workspace.snapshot(), file = path.join(h.dataDir, 'Simulation.cas'); await writeFile(file, 'synthetic simulation'); await h.workspace.linkFiles('T-02', [file]); await h.workspace.changeItemRecord('T-02', 'add-note', { text: 'Portable evidence note' });
+  const before = await readFile(original.files.project), csv = await readFile(original.files.register);
+  const response = await h.request('/api/workspace/copy-to-drive', { folderName: 'Drive copy', includeLinkedFiles: true, expectedRevision: h.workspace.revision, root: 'C:\\ignored-root' }); assert.equal(response.status, 200); const copied = await response.json();
+  assert.equal(copied.workspace.folder, path.join(await realpath(root), 'Drive copy')); assert.equal(copied.originalPreserved, true); assert.equal(copied.copiedExternalFiles, 1); assert.equal(copied.workspace.project.itemRecords['T-02'].notes[0].text, 'Portable evidence note');
+  assert.equal(await readFile(path.join(copied.workspace.folder, copied.workspace.project.itemRecords['T-02'].files[0].path), 'utf8'), 'synthetic simulation'); assert.deepEqual(await readFile(original.files.project), before); assert.deepEqual(await readFile(original.files.register), csv);
+  assert.ok(copied.projects.projects.some(project => project.current && project.storage === 'google-drive'));
+  const fresh = await h.request('/api/workspace/create', { name: 'New cloud project', description: '', template: 'empty', storage: 'google-drive' }); assert.equal(fresh.status, 200); assert.equal((await fresh.json()).workspace.folder, path.join(await realpath(root), 'New cloud project')); assert.equal(localChoosers, 1);
+  const projectList = await(await h.request('/api/projects')).json(); assert.equal(projectList.projects.projects.length, 3); assert.equal(projectList.projects.drive.desktop.installed, true);
+});
+
+test('Drive copies fail visibly on missing evidence or unavailable roots without silently falling back to local storage', async t => {
+  let root;
+  const h = await harness(t, { projectAccess: { chooseParent: async () => h.dataDir, chooseDriveRoot: async () => root } });
+  await h.request('/api/workspace/create', { name: 'Original', description: '', template: 'baseline' });
+  assert.equal((await h.request('/api/workspace/create', { name: 'No Drive', description: '', template: 'empty', storage: 'google-drive' })).status, 400);
+  root = path.join(h.dataDir, 'Drive projects'); await mkdir(root); await h.request('/api/workspace/drive-folder', {});
+  const file = path.join(h.dataDir, 'Missing.cas'); await writeFile(file, 'synthetic'); await h.workspace.linkFiles('T-02', [file]); await rename(file, file + '.moved');
+  const original = h.workspace.snapshot(), before = await readFile(original.files.project);
+  const failed = await h.request('/api/workspace/copy-to-drive', { folderName: 'Failed copy', includeLinkedFiles: true, expectedRevision: original.revision }); assert.equal(failed.status, 409); assert.match((await failed.json()).error, /Missing.cas/); assert.deepEqual(await readFile(original.files.project), before); assert.deepEqual(await readdir(root), []); assert.equal(h.workspace.snapshot().folder, original.folder);
+  await rename(root, root + '-offline'); const unavailable = await h.request('/api/workspace/create', { name: 'Offline', description: '', template: 'empty', storage: 'google-drive' }); assert.equal(unavailable.status, 409); assert.equal(h.workspace.snapshot().folder, original.folder);
+  const list = await(await h.request('/api/projects')).json(); assert.equal(list.projects.drive.configured, true); assert.equal(list.projects.drive.available, false);
 });
