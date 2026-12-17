@@ -2,40 +2,39 @@
 
 EA Local is a Windows desktop executive assistant prototype with optional ChatGPT assistance and ordinary local project files. This file is the running development record for the application in this folder. It records changes, decisions, verification, unresolved issues, and the next action needed to resume work.
 
-Created: **2026-12-03**. Last updated: **2026-12-15**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
+Created: **2026-12-03**. Last updated: **2026-12-16**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
 
 This local application log is separate from the EA governance Development Log and Backlog in Google Drive. Creating this file does not update those records. The example task register contains synthetic demonstration tasks and does not track application development.
 
 ## Current status
 
-| Area | State as of December 15 2026 | Evidence or qualification |
+| Area | State as of December 16 2026 | Evidence or qualification |
 | --- | --- | --- |
-| Application source | Version **0.5.0**, local development | Item-linked files, custom file types and dated editable notes. Prior completion, date and validation repairs remain included. |
-| GitHub transfer | **0.5.0 published to private main** | [0008515](https://github.com/jp-jpi/ea-local/commit/0008515cb76c645238590f04976542417f7d14d2) includes pending 0.4.9–0.5.0 source/log work. All 24 uploaded blob IDs and the full 47-file tree match the reviewed index. Remote branch/files and local alignment verified. This documentation follow-up records completed publication. |
-| Desktop delivery | **0.5.0 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/build archive equality and both shortcut targets verified. |
-| Build | 0.5.0 folder build succeeds | release/build-0.5.0/win-unpacked/Executive Assistant.exe. Eighteen runtime files and package metadata match. |
+| Application source | Version **0.5.1** | Files & notes is a project tab with explicit item selection, hierarchy context and contextual register shortcuts. Prior features remain included. |
+| GitHub transfer | **0.5.1 publication in progress** | Prior 0.5.0 source/log published as 0008515; main at 1bf2df8a59c895a3a199d41030b8b39af49ff63d. The reviewed tab update/log is being published under the existing GitHub delivery direction. Remote readback remains pending. |
+| Desktop delivery | **0.5.1 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/build archive equality and both shortcut targets verified. Normal app reopened its remembered project and is left on Files & notes. |
+| Build | 0.5.1 folder build succeeds | release/build-0.5.1/win-unpacked/Executive Assistant.exe. Eighteen runtime files and package metadata match. |
 | Item files and notes | Durable schema 4 project metadata | Project.ea.json stores notes, links and custom filters; CSV format remains unchanged. Prior metadata is backed up. Files stay at their linked locations. |
 | File handling | Native picker, registered-link Open/Show in folder | Word/Excel and common filters, All files, project-specific custom extensions. Model results omit linked paths and include no file contents. |
 | Error wording | Explicit (Milestone n), (Task n.n), (Subtask n.n.n) references | Synthetic reproduction returns Reopen (Milestone 4) newmileston xyx and names (Subtask 1.1.2) sub 2 and (Task 3.1) TASKS SK. Shared by validator, finding labels and repair guidance. |
 | Completion repair | Shared validation blocks premature 100% | Covers checkbox, percentage, HTTP/model tools, grouped additions, inherited/transitive prerequisites and prerequisite child work. Reopen completed dependents before lowering predecessor progress. |
 | Date repair | Text entry plus separate calendar chooser | Partial MM/DD/YYYY text is retained without native date-segment jumps. Real-date/deadline checks remain enforced; CSV retains ISO dates. |
-| Automated verification | **99/99 tests pass on December 15 for 0.5.0** | Ten new workspace/HTTP tests for notes, files, filters, migration, backups, conflicts and safe file access. Syntax, diff checks and all 276 literal UI references pass. |
-| Native 0.5.0 verification | Initial project load observed; interaction blocked | Computer Use returned failed to activate captured window after target refresh. Actual note/file interactions remain unverified; isolated QA app remains running. |
+| Automated verification | **99/99 tests pass on December 16 for 0.5.1** | Existing persistence/security tests pass. Syntax, diff checks and all 300 literal UI references pass. Three tab/panel pairs present; former dialog removed. |
+| Native 0.5.1 verification | Actual packaged app, isolated synthetic data | Three tabs, explicit selection, hierarchy context, separate records/drafts, correct-item note save with metadata readback, persistence after restart, matching register shortcut and sticky association heading verified. QA windows closed. |
 | Native completion verification | Actual packaged 0.4.11, isolated synthetic data | Checkbox and typed 100% rejected with named 50% prerequisite; CSV unchanged. Completing predecessor then dependent saved correctly. Reopening predecessor blocked until dependent reopened; permitted resets saved. |
-| Native date verification | Actual packaged 0.4.10, isolated synthetic data | Partial typing/backspace retained focus and text; calendar chooser worked; impossible date did not save; corrected dates saved/read back. Installation interrupted by physical Escape; date source is now bundled in installed 0.4.11. |
+| Native date verification | Actual packaged 0.4.10, isolated synthetic data | Partial typing/backspace retained focus and text; calendar chooser worked; impossible date did not save; corrected dates saved/read back. Date repair remains included in installed 0.5.1. |
 | Existing workflow | Validation and grouped persistence retained | The 0.4.9 visible error routing remains included. CSV format is unchanged; schema 4 metadata adds item records. Hierarchy builder, quick forms, automatic saves, inclusive schedule dependencies and American dates retained. |
 | Live provider verification | Last user-confirmed in **0.2.1** | No live account/model run for this repair. |
 | Existing user data | Real project files untouched | Only synthetic QA records changed. Committed example unchanged. |
 
-**Immediate next action:** verify the installed Files & notes panel through the existing shortcut. Source is installed and published; native interaction remains open after the window-activation failure.
+**Immediate next action:** finish GitHub publication/readback of the installed 0.5.1 update, then use the Files & notes tab to select an item's records. The requested native tab/association checks are complete.
 
 ## Next verification steps
 
-1. Launch the existing shortcut and confirm **0.5.0**. Use a synthetic project for remaining native verification. The separate isolated QA app may also be open; its profile/files are under .qa-data/native-0500-*.
-2. In Task register, select Files & notes for a milestone, task or subtask. Add and edit a note; confirm counts and saved metadata, then reopen the project.
-3. Link a document with the native picker, use Open and Show in folder, and add a Casino simulations filter with .cas. Confirm links survive reopening and originals remain unchanged.
-4. Native behavior checks are outstanding because Computer Use could not activate the captured window after recovery. Workspace/HTTP persistence and access checks passed; do not record a native pass without observing the controls.
-5. Source publication and readback are complete. GitHub binary release upload remains separate and deferred.
+1. Use the installed **0.5.1** Files & notes tab. Choose an associated item or follow its shortcut from Task register; the selected level/number/title and full hierarchy identify the destination.
+2. The requested tab, selection, draft separation, note-save association, register shortcut and scrolling checks passed in the packaged app. Further checks are needed only for new failures or changes.
+3. Native file-picker/Open/Show and custom-filter entry were not replayed for this layout-only release; their earlier HTTP/workspace checks remain recorded. No live provider run is claimed.
+4. Finish source publication and verify remote main/tree and local alignment. GitHub binary release upload remains separate and deferred.
 
 GitHub binary publication and a self-extracting portable executable remain deferred delivery options. The installed executable and shortcuts provide local delivery.
 
@@ -487,3 +486,22 @@ The user instructed push to git, lifting the earlier publication hold for the pe
 Source, tests, README and running log for the pending 0.4.9–0.5.0 work were published to private jp-jpi/ea-local main as 0008515cb76c645238590f04976542417f7d14d2, with prior head 885d44dc6db13e1d01301338624cb3d577608246 retained as its parent. All 24 changed/new file blob hashes match the reviewed staged bytes. The complete 47-file tree matches 3fc3c8d549b08f5209c5a898062cbec1031aa6c1. The remote branch, full recursive tree, immutable package version, Files & notes source and development-log limitation were read back and verified. A non-forced branch update required the expected old head. The exact GitHub commit object was reproduced locally and hash-verified before advancing main/origin-main; API-normalized UTC dates required retaining the existing -0700 Git commit timezone encoding. This documentation follow-up records completed delivery.
 
 **Result:** 0.5.0 is installed at the stable executable path and its source/log is on GitHub. All 99 tests pass, eighteen runtime files match the installed build, and 276 UI references are present. Native Files & notes interaction remains unverified because the computer-use helper could not activate the captured window; that limitation is preserved in the published record. Credentials, generated builds, ignored QA records and real project files were excluded; synthetic example bytes remain unchanged. No live provider run or binary release upload is claimed.
+
+
+### December 16 2026 Files and notes project tab in 0.5.1
+
+**Request:** make Files & notes a tab beside Timeline and Task register, while clearly identifying the task or other item to which each record belongs.
+
+**Change:** the Files & notes dialog is replaced by a third accessible project tab/panel. An explicit selector lists milestones, tasks and subtasks by level, hierarchy number and title; no item is silently selected when entering a new project. The selected item has a heading and full Project → Milestone → Task → Subtask context, held in view while scrolling. Each register Files & notes action switches to the tab and selects that exact stable item ID. Arrow navigation spans all three tabs with Home/End support. Unsubmitted note drafts are retained in memory separately by project and item; switching selections restores only that item's draft. Read-only samples and empty projects show appropriate guidance. Existing storage, file actions, notes, automatic saves and schema/CSV formats are unchanged.
+
+**Source:** public/index.html moves the existing forms into recordsView and adds its selector/context. public/item-records.js refreshes selection and records within the tab, tracks per-item drafts, and locks controls during saves. public/app.js integrates the third tab, context-sensitive register shortcut and project/view updates. public/styles.css supplies the tab layout and sticky context; the artifact card permits the sticky heading to follow page scrolling while this tab is active. Package, visible version and health endpoint identify 0.5.1.
+
+**Automated verification:** all 99 existing tests pass. JavaScript syntax and all 300 literal UI references pass; HTML IDs are unique, three matching tab/panel pairs exist and the former dialog/Close controls are removed. No new tests were added for the presentation move; existing workspace/HTTP record-association tests remain applicable. The committed synthetic example and its validation hash are unchanged.
+
+**Native verification:** initial capture showed a black screen with a fingerprint sign-in icon, so native input paused under the Computer Use skill. The user replied ready freddie after restoring access, and fresh app observations then worked. The older installed app was closed under standing authorization. Packaged 0.5.1 used an isolated synthetic project with a milestone note and a subtask note/file. Timeline, Task register and Files & notes appeared as peer tabs. Files & notes initially required a deliberate item selection. Choosing (Subtask 1.1.1) Inspect output showed its Evidence.txt link, existing note and complete hierarchy. A typed draft disappeared from the editor when switching to the milestone, whose context and records were distinct; switching back restored that subtask draft. Add note saved it under S-QA only. Metadata readback confirmed two subtask notes, the milestone's one original note unchanged and the existing relative file link retained.
+
+The final packaged build was restarted after a scrolling adjustment. Register counts retained one milestone note and one file/two subtask notes. The milestone's register shortcut opened Files & notes with the correct milestone selected. Its association heading remained visible while scrolling through the notes. QA windows were closed. The normal installed app was reopened, its remembered project and version 0.5.1 observed, and its Files & notes tab left ready with no item selected; no normal-profile project records were edited. The previous 0.5.0 isolated QA process had already exited, and its remaining command output was collected on December 16. File picker/Open/Show/custom-filter native actions were not replayed; no live provider operation was used.
+
+**Build and delivery:** final folder packaging succeeded. Eighteen runtime files and package metadata match source; the installed app.asar matches that build and the ready marker reports 0.5.1. Desktop/Start menu shortcuts retain the stable executable at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. No schema migration or actual file-content operation was added by this layout update.
+
+**Publication:** the source and this running log are being published through the connected GitHub account to keep the existing project repository aligned. Remote main was confirmed at 1bf2df8a59c895a3a199d41030b8b39af49ff63d with private visibility and push access. Publication/readback results will be recorded after completion; generated builds, local QA data, credentials and user records remain excluded.

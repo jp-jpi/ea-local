@@ -13,7 +13,8 @@ let selectedSource = 'baseline', saving = false;
 let savedProjects = { projects: [], warning: null, restoreError: null };
 let quickLevel = null, quickParent = null;
 const fieldIds = EDITOR_FIELDS;
-const itemRecords = createItemRecords({ getWorkspace: () => workspace, runAction: workspaceAction });
+const projectTabs = ['timeline', 'register', 'records'];
+const itemRecords = createItemRecords({ getWorkspace: () => selectedSource === 'workspace' ? workspace : null, runAction: workspaceAction });
 function applyAIVisibility(visible) {
   if (typeof visible !== 'boolean') return;
   const active = document.activeElement;
@@ -52,6 +53,7 @@ function updateControls() {
 }
 function setBusy(value) {
   busy = value; document.body.classList.toggle('busy', value);
+  itemRecords.setBusy(value);
   $('send').disabled = value || !session?.connected || !hasModels;
   $('stop').classList.toggle('hidden', !controller); $('send').classList.toggle('hidden', Boolean(controller));
   for (const id of ['projectMenu', 'model', 'newChat', 'signIn', 'signOut', 'refreshModels', 'preview', 'accountChoice', 'createProject', 'applyTask', 'removeTask', 'cancelTask', 'cancelProject']) $(id).disabled = value;
@@ -134,7 +136,7 @@ function renderProject(result, source = 'local_preview') {
     const recordsCell = document.createElement('td');
     if (isWorkspace()) {
       const records = workspace.project.itemRecords || {}, data = Object.hasOwn(records, task.id) ? records[task.id] : { files: [], notes: [] }, button = document.createElement('button'), count = document.createElement('small');
-      button.type = 'button'; button.className = 'text-button'; button.textContent = 'Files & notes'; button.dataset.workspaceAction = ''; button.setAttribute('aria-label', `Files and notes for ${itemReference(task)}`); button.addEventListener('click', () => itemRecords.open(task.id));
+      button.type = 'button'; button.className = 'text-button'; button.textContent = 'Files & notes'; button.dataset.workspaceAction = ''; button.setAttribute('aria-label', `Files and notes for ${itemReference(task)}`); button.addEventListener('click', () => { selectTab('records'); itemRecords.open(task.id); });
       count.textContent = `${data.files.length} ${data.files.length === 1 ? 'file' : 'files'} · ${data.notes.length} ${data.notes.length === 1 ? 'note' : 'notes'}`; recordsCell.append(button, count);
     } else recordsCell.textContent = '—';
     tr.append(recordsCell);
@@ -167,7 +169,7 @@ function renderProject(result, source = 'local_preview') {
     item.addEventListener('click', () => navigateFinding(finding));
     item.append(icon, p, action); $('findings').append(item);
   }
-  updateControls();
+  itemRecords.refresh(); updateControls();
 }
 function progressCell(task, result) {
   const cell = document.createElement('td'); cell.dataset.fields = 'progress';
@@ -472,10 +474,19 @@ $('newChat').addEventListener('click', async () => { try { await post('/api/chat
 $('dismissNotice').addEventListener('click', () => $('notice').classList.add('hidden'));
 $('closePlanDialog').addEventListener('click', () => $('planDialog').close());
 function selectTab(which) {
+  if (!projectTabs.includes(which)) return;
   currentTab = which;
-  for (const id of ['timeline', 'register']) { $(id + 'Tab').setAttribute('aria-selected', String(id === which)); $(id + 'Tab').tabIndex = id === which ? 0 : -1; $(id + 'Tab').classList.toggle('active', id === which); $(id + 'View').classList.toggle('hidden', id !== which); }
+  for (const id of projectTabs) { $(id + 'Tab').setAttribute('aria-selected', String(id === which)); $(id + 'Tab').tabIndex = id === which ? 0 : -1; $(id + 'Tab').classList.toggle('active', id === which); $(id + 'View').classList.toggle('hidden', id !== which); }
+  if (which === 'records') itemRecords.refresh();
 }
-for (const id of ['timeline', 'register']) { $(id + 'Tab').addEventListener('click', () => selectTab(id)); $(id + 'Tab').addEventListener('keydown', event => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); selectTab(currentTab === 'timeline' ? 'register' : 'timeline'); $(currentTab + 'Tab').focus(); } }); }
+for (const id of projectTabs) {
+  $(id + 'Tab').addEventListener('click', () => selectTab(id));
+  $(id + 'Tab').addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault(); const index = projectTabs.indexOf(id), next = event.key === 'Home' ? 0 : event.key === 'End' ? projectTabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + projectTabs.length) % projectTabs.length;
+    selectTab(projectTabs[next]); $(currentTab + 'Tab').focus();
+  });
+}
 try {
   await loadSession(); await preview();
   if (savedProjects.restoreError) { notice(savedProjects.restoreError); if (!$('planDialog').open) $('projectsDialog').showModal(); }

@@ -91,7 +91,7 @@ export async function createApplication({ provider = new OpenAIProvider(), dataD
     try {
       if (req.headers.host !== new URL(origin).host) throw new AppError('Use the exact 127.0.0.1 address printed by the server.', 403, 'host_invalid');
       const url = new URL(req.url, origin);
-      if (req.method === 'GET' && url.pathname === '/health') return json(res, 200, { status: 'ok', app: 'Executive Assistant', version: '0.5.0' });
+      if (req.method === 'GET' && url.pathname === '/health') return json(res, 200, { status: 'ok', app: 'Executive Assistant', version: '0.5.1' });
       if (req.method === 'GET' && files.has(url.pathname)) {
         const file = files.get(url.pathname);
         res.writeHead(200, { 'content-type': `${file.type}; charset=utf-8` }); return res.end(file.body);
