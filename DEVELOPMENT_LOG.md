@@ -11,7 +11,7 @@ This local application log is separate from the EA governance Development Log an
 | Area | State as of December 17 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.7.0** | New-project team setup, later roster management, and required whole-team or selected-member assignment at every hierarchy level. |
-| GitHub transfer | **0.7.0 publication in progress** | Prior private main 99a528872a67619924b2a6aa3e263d7b09e40063 and push access verified. Source/tests/README/log are prepared for publication; final readback will be recorded. |
+| GitHub transfer | **0.7.0 published to private main** | [a08b1f7](https://github.com/jp-jpi/ea-local/commit/a08b1f763404141bd5706193c8091dff1b1d569c) contains source/tests/log. All 19 changed blobs and the 54-file tree match the reviewed index; immutable readback and local alignment verified. |
 | Desktop delivery | **0.7.0 installed at the existing path** | C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe. Ready marker, installed/build archive equality and both shortcut targets verified. Normal app reopened its remembered project with Teams available. |
 | Build | 0.7.0 final folder build succeeds | release/build-0.7.0/win-unpacked/Executive Assistant.exe. Twenty-three runtime code/assets plus icon and package metadata match source. |
 | Item files and notes | Schema 5 adds teams and structured assignments | Schema 4 notes/links/custom filters retained. The 11-column CSV remains unchanged; Owner exports readable assignment labels. Legacy files upgrade only when Teams setup is saved. |
@@ -27,11 +27,11 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | No live account/model run for this repair. |
 | Existing user data | Original project records preserved | One synthetic Team wizard QA project created/edited in the configured Drive root. Normal remembered project opened without upgrade or edits; committed example unchanged. |
 
-**Immediate next action:** finish the authorized GitHub source/log publication. The installed 0.7.0 app is ready; use the new-project team setup or Teams beside Projects for an existing project.
+**Immediate next action:** use the installed team workflow; source publication and verification are complete. The installed 0.7.0 app is ready; use the new-project team setup or Teams beside Projects for an existing project.
 
 ## Next verification steps
 
-1. Finish 0.7.0 source/log publication, immutable remote file/tree readback, and local main/origin-main alignment.
+1. Source/log publication, immutable remote file/tree readback and local main/origin-main alignment are complete. Further verification is needed only for new changes or failures.
 2. Packaged wizard creation, initial member, later member save, individual assignment, CSV/metadata/register readback, restoration and final Add Item picker layout are verified. Automated tests cover subsets, every level, invalid selections and whole-team membership changes.
 3. The normal project is still in its legacy format and was not assigned invented people. Use Teams to review its offered existing owners and accept setup when wanted. Source compatibility retains the legacy API format; current UI and AI item changes require team setup.
 4. The prior live Drive cloud-checksum check remains recorded. No new live provider, second-device editing, native subset save or cloud checksum check is claimed for 0.7.0. Binary release upload and single-file packaging remain deferred; installed delivery is complete.
@@ -551,3 +551,10 @@ The reviewed Drive storage/discovery/copy implementation, nine added regression 
 **Build/install:** final 0.7.0 folder build succeeded. Twenty-three runtime code/assets plus icon and package metadata match the archive. scripts/install-local.ps1 replaced the prior installed app at C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe after it was closed under standing authorization. The installed archive matches SHA-256 e62032e764a211df6a31f63bcbd776888c5131dfec61d7024b960f5ce20219f0; ready marker and Desktop/Start menu targets are correct. The normal app reopened its remembered local project with Teams available; that project was not upgraded or edited. The isolated QA process was closed and its command session collected.
 
 **Publication:** source/tests/README and this same running log are being published through the connected GitHub account under the standing publication instruction. Private main 99a528872a67619924b2a6aa3e263d7b09e40063 and push access were verified. No real project data, synthetic native QA profile, local app settings, credentials, dependencies or generated runtimes are included. Final remote verification and local alignment will be recorded after success.
+
+
+### December 17 2026 Verified GitHub delivery of 0.7.0
+
+The team wizard, roster management, assignment validation and selectors, schema 5 metadata support, shared AI assignment tool, regression tests, README and running log were published to private jp-jpi/ea-local main as a08b1f763404141bd5706193c8091dff1b1d569c, retaining 99a528872a67619924b2a6aa3e263d7b09e40063 as parent. All 19 changed/new blob hashes and the complete 54-file tree match the reviewed index (tree e3e53130e42678e09286f2aee53ff3e3cbcfa19b). Remote main, recursive tree, immutable package version and team validation source were read back and verified. The branch update was non-forced and required the expected old head. The exact GitHub commit object was reproduced and hash-verified locally before aligning main/origin-main. This documentation follow-up records completed publication.
+
+**Result:** 0.7.0 is installed at the stable executable path and its source/log is published. All 116 tests pass; packaged assets, package metadata and server source match the build, installed archive equality and shortcuts are verified, and 360 UI references exist. Native checks confirmed wizard membership, later membership addition, individual assignment with CSV/metadata/register readback, restoration and final compact/hideable member-picker layout. The normal remembered project was reopened without upgrading or editing its records. No project data, credentials, QA artifacts or release binaries were uploaded to GitHub. The previously recorded native subset/live-provider/cloud-checksum limitations remain explicit.
