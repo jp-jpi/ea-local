@@ -2,13 +2,13 @@
 
 EA Local is a Windows desktop executive assistant prototype with optional ChatGPT assistance and ordinary local project files. This file is the running development record for the application in this folder. It records changes, decisions, verification, unresolved issues, and the next action needed to resume work.
 
-Created: **2026-12-03**. Last updated: **2026-12-17**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
+Created: **2026-12-03**. Last updated: **2026-12-18**. Dates use America/Denver. Entries for work before December 3 were recorded retrospectively on December 3 from the development conversation, existing documentation, and release artifacts. Where the exact event date is unavailable, the entry uses a date range rather than an invented date.
 
 This local application log is separate from the EA governance Development Log and Backlog in Google Drive. Creating this file does not update those records. The example task register contains synthetic demonstration tasks and does not track application development.
 
 ## Current status
 
-| Area | State as of December 17 2026 | Evidence or qualification |
+| Area | State as of December 18 2026 | Evidence or qualification |
 | --- | --- | --- |
 | Application source | Version **0.7.0** | New-project team setup, later roster management, and required whole-team or selected-member assignment at every hierarchy level. |
 | GitHub transfer | **0.7.0 published to private main** | [a08b1f7](https://github.com/jp-jpi/ea-local/commit/a08b1f763404141bd5706193c8091dff1b1d569c) contains source/tests/log. All 19 changed blobs and the 54-file tree match the reviewed index; immutable readback and local alignment verified. |
@@ -27,14 +27,14 @@ This local application log is separate from the EA governance Development Log an
 | Live provider verification | Last user-confirmed in **0.2.1** | No live account/model run for this repair. |
 | Existing user data | Original project records preserved | One synthetic Team wizard QA project created/edited in the configured Drive root. Normal remembered project opened without upgrade or edits; committed example unchanged. |
 
-**Immediate next action:** use the installed team workflow; source publication and verification are complete. The installed 0.7.0 app is ready; use the new-project team setup or Teams beside Projects for an existing project.
+**Immediate next action:** finish the authorized public academic evaluation release: publish REVIEW_GUIDE.md and the prepared executable/ZIP/checksums, change repository visibility, and verify anonymous access. Application source remains 0.7.0; no project records are changed by this release work.
 
 ## Next verification steps
 
 1. Source/log publication, immutable remote file/tree readback and local main/origin-main alignment are complete. Further verification is needed only for new changes or failures.
 2. Packaged wizard creation, initial member, later member save, individual assignment, CSV/metadata/register readback, restoration and final Add Item picker layout are verified. Automated tests cover subsets, every level, invalid selections and whole-team membership changes.
 3. The normal project is still in its legacy format and was not assigned invented people. Use Teams to review its offered existing owners and accept setup when wanted. Source compatibility retains the legacy API format; current UI and AI item changes require team setup.
-4. The prior live Drive cloud-checksum check remains recorded. No new live provider, second-device editing, native subset save or cloud checksum check is claimed for 0.7.0. Binary release upload and single-file packaging remain deferred; installed delivery is complete.
+4. A public academic evaluation release is being prepared under explicit user authorization. Single-file portable packaging, fresh-profile launch/local validation, ZIP extraction/hash checks and the 116-test suite passed; upload, public visibility and anonymous readback remain pending. The earlier live provider/second-device/native subset/cloud-checksum limitations remain recorded.
 
 ## Decisions in effect
 
@@ -558,3 +558,18 @@ The reviewed Drive storage/discovery/copy implementation, nine added regression 
 The team wizard, roster management, assignment validation and selectors, schema 5 metadata support, shared AI assignment tool, regression tests, README and running log were published to private jp-jpi/ea-local main as a08b1f763404141bd5706193c8091dff1b1d569c, retaining 99a528872a67619924b2a6aa3e263d7b09e40063 as parent. All 19 changed/new blob hashes and the complete 54-file tree match the reviewed index (tree e3e53130e42678e09286f2aee53ff3e3cbcfa19b). Remote main, recursive tree, immutable package version and team validation source were read back and verified. The branch update was non-forced and required the expected old head. The exact GitHub commit object was reproduced and hash-verified locally before aligning main/origin-main. This documentation follow-up records completed publication.
 
 **Result:** 0.7.0 is installed at the stable executable path and its source/log is published. All 116 tests pass; packaged assets, package metadata and server source match the build, installed archive equality and shortcuts are verified, and 360 UI references exist. Native checks confirmed wizard membership, later membership addition, individual assignment with CSV/metadata/register readback, restoration and final compact/hideable member-picker layout. The normal remembered project was reopened without upgrading or editing its records. No project data, credentials, QA artifacts or release binaries were uploaded to GitHub. The previously recorded native subset/live-provider/cloud-checksum limitations remain explicit.
+
+
+### December 17–18 2026 Public academic evaluation release preparation
+
+**Request and authority:** the user explicitly requested that the work be public for a professor, with a shareable link and clear instructions for trying the software. This authorizes changing jp-jpi/ea-local visibility and publishing the application, source and development evidence. It does not authorize sending a message to the professor.
+
+**Public review preparation:** added REVIEW_GUIDE.md with Windows download/run steps, a ten-minute local walkthrough, team/assignment and completion/date validation examples, evidence/notes, saved file inspection, restoration, optional Drive/ChatGPT sections, test instructions and current prototype limits. README now leads with the download and guide. Core evaluation needs no AI account, Drive account, Node.js, Excel, terminal or API key. The guide identifies Windows x64, the unsigned build and source-code archives separately from runnable assets.
+
+**Audit:** all 31 local commits (237 unique blobs, 54 tracked historical paths) were scanned for private-key, GitHub/OpenAI/AWS credential patterns and accidentally tracked app-state/build/user-project paths. No matches were found. Connected GitHub reads confirmed no issues, releases or workflow runs before this publication. The committed example is synthetic; account state, native QA data, real projects, dependencies and generated runtimes remain excluded from source history. Historical local username/path references remain visible as development context.
+
+**Packaging and verification:** the first sandboxed single-file build could not spawn the pinned makensis compiler. The authorized build outside the sandbox succeeded. Executive-Assistant-0.7.0-Windows-x64.exe is 110,679,556 bytes, SHA-256 090850cfdc4512dd09e00d4834c96ea862cf5a51e0f635478494e4e4cc2b13b7. It was launched with an isolated empty profile, opened the synthetic sample as 0.7.0, and Run local check returned Passed with zero findings. The test instance was closed and its command session collected. No AI sign-in or user-project data was used.
+
+The alternative ZIP contains the complete Executive Assistant runtime folder plus START_HERE.txt and REVIEW_GUIDE.md. All 77 final ZIP file entries were hash-compared with staging. Executive-Assistant-0.7.0-Windows-x64.zip is 162,930,276 bytes, SHA-256 9ea68854f131f9e18aeedbd62cc2c10a95d0b21406349e1a5f26c51903c3428b. SHA256SUMS.txt records both assets. All 116 automated tests passed again. These are release artifacts outside source history; the installed 0.7.0 app and project data were not modified.
+
+**Publication state:** GitHub source and metadata operations use the connected account. Its tools do not expose visibility changes or release uploads, so the authenticated GitHub interface is used for those actions. The release form and repository visibility controls were inspected; the repository is still private and no release has been published at this preparation point. The intended tag is v0.7.0 with an evaluation/prototype label. Actual public visibility, asset URLs/digests, anonymous access and final local alignment will be recorded after verification. The app development log remains local/GitHub; no Drive governance log or Drive copy of this log was updated.

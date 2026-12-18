@@ -4,15 +4,23 @@ A portable Windows desktop application for ordinary local project files, task re
 
 For development history, current status, unresolved checks, and the next action, use the [running development log](DEVELOPMENT_LOG.md). Update that log after material development work.
 
+## Download and try the software
+
+**For a professor or reviewer:** [Download Windows x64 0.7.0](https://github.com/jp-jpi/ea-local/releases/tag/v0.7.0) and follow the [ten-minute review guide](REVIEW_GUIDE.md). Run the **Executive-Assistant-0.7.0-Windows-x64.exe** release asset. A complete-runtime ZIP is also available: Extract All, open the extracted **Executive Assistant** folder, and run **Executive Assistant.exe** with its other runtime files kept beside it. GitHub's Source code ZIP contains source rather than a ready-to-run application.
+
+The local walkthrough needs **no ChatGPT account, Google Drive, Node.js, Excel, terminal, or API key**. It covers creating a project/team, individual and subset assignment, progress/dependency validation, hierarchy entry, files/notes, inspecting the saved CSV/Gantt, and reopening the project. AI and Drive are optional extensions. The prototype is unsigned; managed Windows policies may prevent execution. Use an approved test computer if needed.
+
+For evidence of implementation, open the [running development log](DEVELOPMENT_LOG.md), [source history](https://github.com/jp-jpi/ea-local/commits/main/) and [tests](test/). The 0.7.0 implementation has 116 passing automated tests, plus the native checks recorded in the log. The guide separates automated, native and live-account verification.
+
 ## Version control
 
-**Installed and published:** 0.7.0 adds project teams in the new-project wizard, later membership editing, and required whole-team or selected-member assignments. Source, tests and the running log are published on private main as [a08b1f7](https://github.com/jp-jpi/ea-local/commit/a08b1f763404141bd5706193c8091dff1b1d569c). All 19 changed blobs and the full 54-file tree match the reviewed index; immutable source readback and local alignment are verified. Binary release publication remains deferred.
+**Installed and published:** 0.7.0 adds project teams in the new-project wizard, later membership editing, and required whole-team or selected-member assignments. Source, tests and the running log are published on private main as [a08b1f7](https://github.com/jp-jpi/ea-local/commit/a08b1f763404141bd5706193c8091dff1b1d569c). All 19 changed blobs and the full 54-file tree match the reviewed index; immutable source readback and local alignment are verified. Public evaluation release preparation is in progress; its verified publication will be recorded in the log.
 
 The private repository is [jp-jpi/ea-local](https://github.com/jp-jpi/ea-local), with development on `main`. The source, tests, scripts, documentation, and synthetic example are versioned there. Authentication metadata, credentials, dependency folders, build caches, generated desktop runtimes, and real project data are excluded.
 
 The initial source import was published through the connected GitHub tools. Local `main` tracks `origin/main`; the original offline import commits are preserved on `local-import-20261203`. Terminal GitHub credentials still need configuration before a direct `git push` can be used.
 
-Release binaries belong in GitHub Releases. The desktop ZIP upload failed during browser transfer, and no release has been published. Links into `release/` below refer to local build output, which is absent from a fresh source checkout. Use the development/build instructions below to build from source until a release download is available.
+Ready-to-run Windows downloads are distributed as GitHub release assets, separately from source history. The review guide explains the packaged ZIP workflow. Paths under `release/` below are local build output and are absent from a fresh source checkout.
 
 Update `DEVELOPMENT_LOG.md` with material development work and commit it with the related changes. Earlier milestones are documented retrospectively; the initial Git import preserves the current 0.3.0 snapshot rather than reconstructing earlier Git commits.
 
@@ -20,7 +28,7 @@ Update `DEVELOPMENT_LOG.md` with material development work and commit it with th
 
 On the development machine, use the **Executive Assistant** Desktop or Start menu shortcut. The installed executable is **`C:\Users\Jacob\Apps\Executive Assistant\Executive Assistant.exe`**. The app's File menu also includes **Open application folder**. Project files stay in the folder chosen by the user.
 
-For a new source checkout, build with `scripts/build-desktop.ps1 -FolderOnly`, then run `scripts/install-local.ps1`. It copies the complete runtime to the current user's `Apps\Executive Assistant` folder and creates the two shortcuts. Save and close the installed app before updating. Build output is versioned by folder: **`release/build-0.7.0/win-unpacked/Executive Assistant.exe`**. Keep all runtime files together when copying this folder. A single-file 0.7.0 portable build has not been produced; older executables and ZIPs do not include these changes.
+For a new source checkout, build with `scripts/build-desktop.ps1 -FolderOnly`, then run `scripts/install-local.ps1`. It copies the complete runtime to the current user's `Apps\Executive Assistant` folder and creates the two shortcuts. Save and close the installed app before updating. Build output is versioned by folder: **`release/build-0.7.0/win-unpacked/Executive Assistant.exe`**. Keep all runtime files together when copying this folder. The evaluation release offers a single-file portable launcher and a ZIP containing this complete runtime folder. Building from source is optional.
 
 Close the older **EA Local** window before launching the new shortcut: a second launch can focus an already running instance. The application keeps the existing `EA Local` account-registration location for compatibility. The last loaded local project reopens automatically; no user project is moved during installation.
 
